@@ -164,6 +164,7 @@ function tests.sixPlayers(player, _plot)
 		end
 	end
 
+	task.wait(Config.SETTLE_SECONDS)
 	local random = Random.new(2)
 	local nextBite: { number } = {}
 	for index in plots do

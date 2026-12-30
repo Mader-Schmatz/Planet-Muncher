@@ -84,20 +84,23 @@ Reichweite oder Bedienung anders spielen. Das Volumen pro Stufe bleibt zwischen 
 
 | Stufe | Werkzeug | Bissradius (Studs) | Volumen ca. (Voxel) | Schafft Schicht bis |
 |---|---|---|---|---|
-| 1 | Teelöffel | 2,5 | 1 | Sahne |
-| 2 | Esslöffel | 4 | 4 | Teig |
-| 3 | Tortenheber | 7 | 22 | Schokolade |
-| 4 | Schaufel | 12 | 113 | Karamell |
+| 1 | Teelöffel | 4 | 4 | Sahne |
+| 2 | Esslöffel | 5,5 | 11 | Teig |
+| 3 | Tortenheber | 8,5 | 40 | Schokolade |
+| 4 | Schaufel | 13 | 144 | Karamell |
 | 5 | Bagger | 20 | 524 | Kern |
+
+Der Teelöffel hat seit dem 30.12.2026 Radius 4 statt 2,5 (Entscheidung des Nutzers): Kleinere Löcher glättet Roblox fast weg, siehe `docs/spike-results.md`.
+Die Stufen 2 bis 4 sind mitgewachsen, damit jeder Kauf spürbar bleibt.
 
 **Donut-Mond: bohren, stechen und sprengen**
 
 | Stufe | Werkzeug | Bissform (Studs) | Volumen ca. (Voxel) | Spielgefühl | Schafft Schicht bis |
 |---|---|---|---|---|---|
-| 1 | Strohhalm | Zylinder, Radius 2, Tiefe 5 | 1 | saugt schmale Tunnel | Zuckerguss |
-| 2 | Keksausstecher | Zylinder, Radius 4, Tiefe 5,3 | 4 | sticht flache Scheiben aus | Streusel |
-| 3 | Nudelholz | Block 20 × 6 × 12 | 23 | räumt breite Bahnen ab | Donut-Teig |
-| 4 | Zuckerguss-Kanone | Kugel, Radius 12 | 113 | gräbt auf Entfernung | Füllung |
+| 1 | Strohhalm | Zylinder, Radius 3,5, Tiefe 7 | 4 | saugt schmale Tunnel | Zuckerguss |
+| 2 | Keksausstecher | Zylinder, Radius 6, Tiefe 6,2 | 11 | sticht flache Scheiben aus | Streusel |
+| 3 | Nudelholz | Block 26 × 8 × 12,5 | 41 | räumt breite Bahnen ab | Donut-Teig |
+| 4 | Zuckerguss-Kanone | Kugel, Radius 13 | 144 | gräbt auf Entfernung | Füllung |
 | 5 | Donut-Bohrer | Zylinder, Radius 14, Tiefe 54 | 520 | bohrt tiefe Schächte | Kern |
 
 Ideen für weitere Planeten: Spitzhacke, Tortenbohrer, Schwarzes Loch. Werkzeuge sind reine Daten in `Tools.luau`, geordnet nach `planetId` und Stufe.

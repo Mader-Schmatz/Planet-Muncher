@@ -38,6 +38,7 @@ return {
 	},
 	Spike = {
 		SIX_PLAYER_SECONDS = 20,
+		SETTLE_SECONDS = 3, -- pause after filling plots, so building them is not measured
 		BOT_BITE_SECONDS = 0.25,
 		TIMED_BITES = 60,
 		SCRATCH_SIZE = 32, -- voxels per axis of the test area

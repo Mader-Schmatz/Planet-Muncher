@@ -6,9 +6,9 @@ Diese Werte prüfen nur die reine Logik. Sie ersetzen keine Messung in Roblox.
 
 | Frage | Ziel | Ergebnis |
 |---|---|---|
-| Volumen aller 10 Werkzeuge, gerade und schräg | < 5 % | höchstens 1,99 % Abweichung |
+| Volumen aller 10 Werkzeuge, gerade und schräg | < 5 % | höchstens 0,97 % Abweichung |
 | Löcher nach Speichern und Laden | gleich | alle Füllstände gleich, auch nach mehreren Runden |
-| Speichergröße nach 500 gemischten Bissen | < 4.194.304 Zeichen | 294.496 |
+| Speichergröße nach 500 gemischten Bissen | < 4.194.304 Zeichen | 313.336 |
 | Speichergröße im schlimmsten Fall | < 4.194.304 Zeichen | 1.406.304 |
 | Bagger-Biss, nur Berechnung ohne Terrain | < 5 ms | 0,62 ms im Mittel, 0,91 ms höchstens |
 
@@ -31,6 +31,8 @@ Studio, 30.12.2026, Labytoby. Client und Server liefen auf demselben PC, das Pla
 | Wachsen beim Laufen | keine Sprünge | keine Sprünge | offen |
 | Schlimmsten Stand laden | < 5 s | 0,63 s | offen |
 
+Diese Werte gelten für die alten Werkzeuggrößen (Teelöffel 2,5 Studs). Der Nutzer hat danach 4 Studs gewählt, die Stufen 2 bis 4 beider Planeten sind mitgewachsen. Bagger und Donut-Bohrer sind gleich geblieben.
+
 ## Erkenntnisse
 
 - Volumen immer selbst berechnen. Die Fill-Funktionen von Roblox sind bei kleinen Werkzeugen unbrauchbar ungenau.
@@ -40,8 +42,8 @@ Studio, 30.12.2026, Labytoby. Client und Server liefen auf demselben PC, das Pla
 
 ## Offen
 
-- Ursache des 184-ms-Frames beim Test mit 6 Spielern.
-- Startradius des Teelöffels (Entscheidung des Nutzers, Ausweichplan „Teelöffel zu grob“).
+- Ursache des 184-ms-Frames beim Test mit 6 Spielern. Vermutung: das Füllen der 5 Testbereiche direkt vor der Messung. Der Test wartet jetzt vorher 3 Sekunden, das Ergebnis steht noch aus.
+- Kontrolle der neuen Werkzeuggrößen in Studio.
 - Echter Rejoin und alle Werte auf dem Handy.
 
 Die Empfehlung für Phase 1 folgt danach.
