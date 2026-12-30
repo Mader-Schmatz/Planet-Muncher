@@ -46,7 +46,7 @@ Diese Werte gelten für die alten Werkzeuggrößen (Teelöffel 2,5 Studs). Der N
 | Bagger-Biss | 4,7 ms im Mittel, 7,9 ms höchstens. Das Ziel < 5 ms gilt nur im Mittel |
 | Donut-Bohrer-Biss | 5,5 ms im Mittel, 8,9 ms höchstens |
 | Schlimmsten Stand laden | 0,81 s |
-| Esslöffel im Stehen, mehrere Bisse | nach 3 Bissen geht es nicht weiter. Vermutung: Grund außer Reichweite, noch zu prüfen |
+| Esslöffel im Stehen, mehrere Bisse | nach 2 bis 3 Bissen ist der Grund außer Reichweite, siehe unten |
 
 ### Langer Frame im 6-Spieler-Test
 
@@ -60,6 +60,30 @@ Der Ruckler kam vom Füllen der Testbereiche, nicht vom Graben: `countEaten` gin
 
 Frames von 30 bis 55 ms gab es auch ohne Test. Vermutlich liegt das am Test-PC mit vier offenen Studio-Fenstern. Ob 60 Hz stabil sind, muss ein echter Roblox-Server zeigen.
 
+### Warum der Esslöffel im Stehen aufhört (Studio, 30.12.2026)
+
+Protokoll pro Grabanfrage bei Größe 1. Ursache ist die **Reichweite** (18 Studs × 1,1 = 19,8), kein Fehler im Graben. Jede Anfrage kam an, und jeder Biss in Reichweite entfernte Kuchen. Läuft die Figur dem Loch nach, zählten alle 14 Bisse. Das Spiel zeigt jetzt „Zu weit weg, geh näher ran“.
+
+| Werkzeug, Figur steht, Blick schräg nach vorn | Bisse bis zum Stopp | Abstand danach |
+|---|---|---|
+| Teelöffel | 4 bis 5 | 20,6 bis 21,3 Studs |
+| Esslöffel | 2 bis 3 | 21,7 bis 22,9 Studs |
+| Bagger | 1 | 34,4 bis 38,0 Studs |
+
+**Teelöffel senkrecht nach unten:** Der Schacht ist zu eng. Bei 4 von 5 Startpunkten blieb die Figur oben hängen, in 2 der 5 Fälle kam sie in 4 s auch mit Laufen und Springen nicht heraus. Mit dem Esslöffel fiel sie in 5 von 5 Fällen mit.
+
+### Warum Füße über Löchern eintauchen (Studio, 30.12.2026)
+
+Roblox stellt die Figur nach dem Boden unter der **Körpermitte** auf, die Füße stehen beim Laufen aber über dem höheren Lochrand.
+
+| Größe | Flacher Boden, tiefster Fuß | Über Löcher, tiefster Fuß |
+|---|---|---|
+| 1 | -0,02 Studs | -5,20 Studs |
+| 8 | -0,07 Studs | -12,02 Studs |
+| 16 | -0,16 Studs | -6,47 Studs |
+
+Vorschlag, nicht getestet: Beine auf dem Client mit `IKControl` auf die Bodenhöhe unter dem jeweiligen Fuß setzen.
+
 ## Erkenntnisse
 
 - Volumen immer selbst berechnen. Die Fill-Funktionen von Roblox sind bei kleinen Werkzeugen unbrauchbar ungenau.
@@ -70,7 +94,9 @@ Frames von 30 bis 55 ms gab es auch ohne Test. Vermutlich liegt das am Test-PC m
 ## Offen
 
 - 60 Hz und Bisszeit auf einem echten Roblox-Server.
-- Esslöffel: Warum geht es im Stehen nach 3 Bissen nicht weiter?
+- Teelöffel: Ein senkrechter Schacht ist zu eng für die Figur. Der Nutzer entscheidet vor Phase 1, wie das gelöst wird.
+- Hinweis „Zu weit weg“ in Studio prüfen.
+- Füße über Löchern: Vorschlag mit `IKControl` prüfen.
 - Echter Rejoin und alle Werte auf dem Handy.
 
 Die Empfehlung für Phase 1 folgt danach.

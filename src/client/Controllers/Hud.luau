@@ -109,7 +109,6 @@ function Hud.start()
 	local hint = label(gui, UDim2.fromOffset(260, 36), 0)
 	hint.Position = UDim2.fromScale(0.5, 0.3)
 	hint.AnchorPoint = Vector2.new(0.5, 0.5)
-	hint.Text = Locale.get("hud.blocked")
 	hint.Visible = false
 
 	local panel = Instance.new("ScrollingFrame")
@@ -192,7 +191,8 @@ function Hud.start()
 				values[3],
 				values[4]
 			)
-		elseif kind == "blocked" then
+		elseif kind == "blocked" or kind == "tooFar" then
+			hint.Text = Locale.get("hud." .. kind)
 			hint.Visible = true
 			hintUntil = os.clock() + HINT_SECONDS
 			task.delay(HINT_SECONDS, function()

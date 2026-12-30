@@ -21,6 +21,7 @@ return {
 	["hud.tool"] = "Werkzeug: %s",
 	["hud.scale"] = "Größe: %.1f",
 	["hud.blocked"] = "Besseres Werkzeug nötig",
+	["hud.tooFar"] = "Zu weit weg, geh näher ran",
 	["hud.busy"] = "Es läuft gerade ein Test.",
 	["hud.status"] = "FPS %d (niedrigster %d) · Server %.0f Hz\nBiss %.2f ms · %.2f Voxel · gegessen %.3f %%",
 	["hud.storage.Access"] = "Speicher: echt",
