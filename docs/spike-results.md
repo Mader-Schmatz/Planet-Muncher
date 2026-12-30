@@ -97,6 +97,8 @@ Vorschlag, nicht getestet: Beine auf dem Client mit `IKControl` auf die Bodenhö
 | Sicht im engen Tunnel | von hinten sieht man mehr |
 | Sicht bei Größe 16 | Ego-Ansicht ist besser, die Figur verdeckt das Loch nicht |
 | Handy quer, iPhone 7 und Galaxy A06 | Der Sprungknopf überdeckte Schaltflächen. Seitdem liegen sie in einer Reihe oben |
+| Knopfleiste oben, quer und hoch (Emulator) | Sprungknopf und Roblox-Leiste sind frei. Der Hinweis steht jetzt unter der Leiste |
+| Lange Werkzeugnamen, Handy hoch | Texte schrumpfen, bis sie passen. „Zuckerguss-Kanone“ ist dann sehr klein |
 
 ### Echter Rejoin im Roblox-Place (Studio, 30.12.2026, Stand 7f91eee)
 
@@ -122,7 +124,6 @@ Kurz nach dem Laden zeichnet Roblox entfernte Löcher noch grob, wenige Sekunden
 ## Offen
 
 - 60 Hz und Bisszeit auf einem echten Roblox-Server.
-- Neue Knopfleiste oben auf kleinen Handys prüfen.
 - Ansicht: Entscheidung des Nutzers nach dem Handy-Test.
 - Licht im Roblox-Place: Helligkeit 2,98 statt 1,5 und zwei fremde Effekte (ColorGrading, Bloom), Herkunft ungeklärt.
 - Roblox führt das Erlebnis derzeit mit Altersangabe 13+. Vor dem Release klären, denn die Zielgruppe ist 8–12.

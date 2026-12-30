@@ -108,8 +108,9 @@ function Hud.start()
 	status.Text = ""
 
 	local hint = label(gui, UDim2.fromOffset(260, 36), 0)
-	hint.Position = UDim2.fromScale(0.5, 0.3)
-	hint.AnchorPoint = Vector2.new(0.5, 0.5)
+	hint.Position = UDim2.new(0.5, 0, 0, 104) -- right below the button row
+	hint.AnchorPoint = Vector2.new(0.5, 0)
+	hint.ZIndex = 3
 	hint.Visible = false
 
 	local panel = Instance.new("ScrollingFrame")
@@ -158,6 +159,11 @@ function Hud.start()
 	for _, item in quick:GetChildren() do
 		if item:IsA("TextButton") then
 			item.Size = UDim2.new(0.25, -5, 1, 0)
+			-- Long tool names have to fit on a phone held upright.
+			item.TextScaled = true
+			local textSize = Instance.new("UITextSizeConstraint")
+			textSize.MaxTextSize = 15
+			textSize.Parent = item
 		end
 	end
 
