@@ -72,7 +72,8 @@ Es gibt keinen Offline-Fortschritt.
 - Von überall gibt es einen Knopf „Nach oben“ zur Station. Er hilft auch, wenn man im eigenen Loch feststeckt.
 
 ### Größe
-- Stetig und logarithmisch: `scale = clamp(1 + k * log10(1 + lifetimeCalories / c0), 1, MAX_SCALE)`, `MAX_SCALE` = 16.
+- Stetig und logarithmisch: `scale = clamp(MIN_SCALE + k * log10(1 + lifetimeCalories / c0), MIN_SCALE, MAX_SCALE)`, `MIN_SCALE` = 0,6, `MAX_SCALE` = 16.
+- Der kleine Start ist eine Entscheidung des Nutzers vom 30.12.2026: Bei Größe 1 blieb die Figur in senkrechten Teelöffel-Löchern stecken.
 - Die **angezeigte** Größe (cm → m → km) ist eine eigene Funktion und darf unbegrenzt weiterwachsen.
 - Kamera-Abstand, Laufgeschwindigkeit, Sprungkraft und Reichweite wachsen mit.
 
@@ -218,7 +219,7 @@ Echte Löcher und stufenloses Wachstum sind die größten Risiken. Minimaler Pla
 | Bagger-Biss: Serverzeit | < 5 ms |
 | 6 Spieler graben gleichzeitig | Server-Heartbeat stabil bei 60 Hz |
 | FPS auf einem Mittelklasse-Handy | ≥ 30 |
-| Figur bei Größe 1, 4, 8, 16: laufen, springen, graben | kein Schleudern, kein Einsinken |
+| Figur bei Größe 0,6, 1, 4, 8, 16: laufen, springen, graben | kein Schleudern, kein Einsinken |
 | Wachsen während des Laufens | keine Geschwindigkeitssprünge |
 | Schlimmsten Speicherstand laden | < 5 s |
 

@@ -225,7 +225,7 @@ test("Base64: known values", function()
 end)
 
 test("Growth: steps reach the target and never pass the limits", function()
-	local scale = 1
+	local scale = Balance.Growth.MIN_SCALE
 	for _ = 1, 100 do
 		local nextScale = Growth.step(scale, 99, Balance.Growth)
 		assert(nextScale >= scale and nextScale <= Balance.Growth.MAX_SCALE)
@@ -236,7 +236,7 @@ test("Growth: steps reach the target and never pass the limits", function()
 	for _ = 1, 100 do
 		scale = Growth.step(scale, 0, Balance.Growth)
 	end
-	assert(scale == 1)
+	assert(scale == Balance.Growth.MIN_SCALE)
 end)
 
 test("Config: layers fill the plot, texts exist in both languages", function()

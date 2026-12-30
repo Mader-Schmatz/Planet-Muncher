@@ -53,10 +53,10 @@ local function button(parent: Instance, text: string, order: number, onPress: ()
 end
 
 local function addSlider(parent: Instance, order: number)
-	local maxScale = Balance.Growth.MAX_SCALE
+	local minScale, maxScale = Balance.Growth.MIN_SCALE, Balance.Growth.MAX_SCALE
 	local track = label(parent, UDim2.new(1, 0, 0, BUTTON_HEIGHT), order)
 	track.Active = true
-	track.Text = Locale.get("hud.scale", 1)
+	track.Text = Locale.get("hud.scale", minScale)
 	track.ZIndex = 2
 	local fill = Instance.new("Frame")
 	fill.BackgroundColor3 = PINK
@@ -68,7 +68,7 @@ local function addSlider(parent: Instance, order: number)
 	local dragging: InputObject? = nil
 	local function update(input: InputObject)
 		local share = math.clamp((input.Position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1)
-		local scale = 1 + share * (maxScale - 1)
+		local scale = minScale + share * (maxScale - minScale)
 		fill.Size = UDim2.fromScale(share, 1)
 		track.Text = Locale.get("hud.scale", scale)
 		return scale

@@ -94,7 +94,7 @@ Vorschlag, nicht getestet: Beine auf dem Client mit `IKControl` auf die Bodenhö
 ## Offen
 
 - 60 Hz und Bisszeit auf einem echten Roblox-Server.
-- Teelöffel: Ein senkrechter Schacht ist zu eng für die Figur. Der Nutzer entscheidet vor Phase 1, wie das gelöst wird.
+- Startgröße 0,6 (Entscheidung des Nutzers): In Studio prüfen, ob die Figur jetzt durch einen senkrechten Teelöffel-Schacht passt.
 - Hinweis „Zu weit weg“ in Studio prüfen.
 - Füße über Löchern: Vorschlag mit `IKControl` prüfen.
 - Echter Rejoin und alle Werte auf dem Handy.

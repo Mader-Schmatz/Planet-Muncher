@@ -4,6 +4,7 @@
 local Growth = {}
 
 export type Settings = {
+	MIN_SCALE: number,
 	MAX_SCALE: number,
 	MAX_STEP_FACTOR: number,
 	WALK_SPEED: number,
@@ -19,7 +20,7 @@ export type Stats = { walkSpeed: number, jumpHeight: number, reach: number, came
 
 -- Moves the scale towards the target by at most one factor step, so no single step is large enough to fling.
 function Growth.step(current: number, target: number, settings: Settings): number
-	local goal = math.clamp(target, 1, settings.MAX_SCALE)
+	local goal = math.clamp(target, settings.MIN_SCALE, settings.MAX_SCALE)
 	if goal > current then
 		return math.min(goal, current * settings.MAX_STEP_FACTOR)
 	end

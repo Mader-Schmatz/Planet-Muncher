@@ -21,6 +21,7 @@ return {
 		REACH_TOLERANCE = 1.1,
 	},
 	Growth = {
+		MIN_SCALE = 0.6, -- start size, fits into a shaft dug straight down with the teaspoon
 		MAX_SCALE = 16,
 		MAX_STEP_FACTOR = 1.15,
 		STEP_SECONDS = 0.5,
