@@ -4,6 +4,7 @@
 return {
 	Plot = {
 		VOXEL_SIZE = 4, -- fixed by the engine
+		SURFACE_OFFSET = 2, -- the engine draws terrain this many studs outside the filled volume (measured)
 		SIZE_X = 128,
 		SIZE_Y = 64,
 		SIZE_Z = 128,

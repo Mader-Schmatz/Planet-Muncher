@@ -8,26 +8,40 @@ Diese Werte prüfen nur die reine Logik. Sie ersetzen keine Messung in Roblox.
 |---|---|---|
 | Volumen aller 10 Werkzeuge, gerade und schräg | < 5 % | höchstens 1,99 % Abweichung |
 | Löcher nach Speichern und Laden | gleich | alle Füllstände gleich, auch nach mehreren Runden |
-| Speichergröße nach 500 gemischten Bissen | < 4.194.304 Zeichen | 295.216 |
+| Speichergröße nach 500 gemischten Bissen | < 4.194.304 Zeichen | 294.496 |
 | Speichergröße im schlimmsten Fall | < 4.194.304 Zeichen | 1.406.304 |
-| Bagger-Biss, nur Berechnung ohne Terrain | < 5 ms | 0,71 ms im Mittel, 1,03 ms höchstens |
+| Bagger-Biss, nur Berechnung ohne Terrain | < 5 ms | 0,62 ms im Mittel, 0,91 ms höchstens |
 
-## In Roblox zu messen
+## In Roblox gemessen
+
+Studio, 30.12.2026, Labytoby. Client und Server liefen auf demselben PC, das Place war noch nicht bei Roblox gespeichert.
 
 | Frage | Ziel | Studio | Handy / echter Server |
 |---|---|---|---|
-| Teelöffel-Biss sieht gut aus | weiches Loch | offen | offen |
-| Löcher nach echtem Rejoin | gleich | offen | offen |
-| Terrain nach „Speichern und neu laden“ | 0 Voxel anders | offen | offen |
-| Eigene Berechnung: Volumen | < 5 % | offen | – |
-| Roblox-Fill: Volumen | < 5 % | offen | – |
-| Bagger-Biss: Serverzeit | < 5 ms | offen | offen |
-| 6 Spieler graben | 60 Hz | offen | offen |
+| Teelöffel-Biss sieht gut aus | weiches Loch | **verfehlt**, ein einzelner Biss ist kaum zu sehen | offen |
+| Terrain nach „Speichern und neu laden“ | 0 Voxel anders | 0 von 1.048.576 | offen |
+| Löcher nach echtem Rejoin | gleich | offen, braucht echten Speicher | offen |
+| Eigene Berechnung: Volumen | < 5 % | höchstens 1,86 % | – |
+| Roblox-Fill: Volumen | < 5 % | **verfehlt**, 1,3 % (Bagger) bis 101,7 % (Teelöffel) | – |
+| Bagger-Biss: Serverzeit | < 5 ms | 4,7 ms im Mittel, 7,0 ms höchstens | offen |
+| Donut-Bohrer: Serverzeit | (kein eigenes Ziel) | 6,0 ms im Mittel, 12,9 ms höchstens | offen |
+| 6 Spieler graben | stabil 60 Hz | 60,0 Hz im Mittel, längster Frame 184 ms | offen |
 | FPS | ≥ 30 | – | offen |
-| Größe 1, 4, 8, 16 | kein Schleudern, kein Einsinken | offen | offen |
-| Wachsen beim Laufen | keine Sprünge | offen | offen |
-| Schlimmsten Stand laden | < 5 s | offen | offen |
+| Größe 1, 4, 8, 16 | kein Schleudern, kein Einsinken | im Stand gut, bei 8 und 16 tauchen die Füße beim Laufen über Löcher kurz ein | offen |
+| Wachsen beim Laufen | keine Sprünge | keine Sprünge | offen |
+| Schlimmsten Stand laden | < 5 s | 0,63 s | offen |
 
-## Empfehlung
+## Erkenntnisse
 
-Folgt, sobald die Werte vorliegen.
+- Volumen immer selbst berechnen. Die Fill-Funktionen von Roblox sind bei kleinen Werkzeugen unbrauchbar ungenau.
+- Roblox zeichnet die Terrain-Oberfläche etwa 2 Studs außerhalb des gefüllten Volumens (`SURFACE_OFFSET`).
+- Ein Biss nimmt seinen Anteil vom **Rest** eines Voxels. Sonst bleibt ein dünner Rest stehen, den Roblox als festen Boden zeichnet, und kleine Werkzeuge hängen fest.
+- Nach `Model:ScaleTo` skaliert Roblox die Hüftbewegung der Animation doppelt. `Rig.luau` gleicht das aus.
+
+## Offen
+
+- Ursache des 184-ms-Frames beim Test mit 6 Spielern.
+- Startradius des Teelöffels (Entscheidung des Nutzers, Ausweichplan „Teelöffel zu grob“).
+- Echter Rejoin und alle Werte auf dem Handy.
+
+Die Empfehlung für Phase 1 folgt danach.
