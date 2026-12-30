@@ -1,0 +1,24 @@
+{
+  "name": "planet-muncher",
+  "globIgnorePaths": ["**/*-LICENSE.txt"],
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" }
+      }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": true, "FallenPartsDestroyHeight": -500 }
+    },
+    "Lighting": {
+      "$properties": { "ClockTime": 13, "Brightness": 2.5 }
+    }
+  }
+}

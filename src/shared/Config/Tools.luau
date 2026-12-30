@@ -1,0 +1,107 @@
+--!strict
+-- Tools per planet and tier. Sizes in studs, `half` = half extents along right, up and dig direction.
+
+export type Tool = {
+	id: string,
+	planetId: string,
+	tier: number,
+	shape: "ball" | "cylinder" | "block",
+	half: { number },
+	maxLayer: number,
+	cooldown: number,
+}
+
+local tools: { Tool } = {
+	{
+		id = "teaspoon",
+		planetId = "cakeEarth",
+		tier = 1,
+		shape = "ball",
+		half = { 2.5, 2.5, 2.5 },
+		maxLayer = 1,
+		cooldown = 0.25,
+	},
+	{
+		id = "tablespoon",
+		planetId = "cakeEarth",
+		tier = 2,
+		shape = "ball",
+		half = { 4, 4, 4 },
+		maxLayer = 2,
+		cooldown = 0.25,
+	},
+	{
+		id = "cakeServer",
+		planetId = "cakeEarth",
+		tier = 3,
+		shape = "ball",
+		half = { 7, 7, 7 },
+		maxLayer = 3,
+		cooldown = 0.25,
+	},
+	{
+		id = "shovel",
+		planetId = "cakeEarth",
+		tier = 4,
+		shape = "ball",
+		half = { 12, 12, 12 },
+		maxLayer = 4,
+		cooldown = 0.25,
+	},
+	{
+		id = "excavator",
+		planetId = "cakeEarth",
+		tier = 5,
+		shape = "ball",
+		half = { 20, 20, 20 },
+		maxLayer = 5,
+		cooldown = 0.25,
+	},
+	{
+		id = "straw",
+		planetId = "donutMoon",
+		tier = 1,
+		shape = "cylinder",
+		half = { 2, 2, 2.5 },
+		maxLayer = 1,
+		cooldown = 0.25,
+	},
+	{
+		id = "cookieCutter",
+		planetId = "donutMoon",
+		tier = 2,
+		shape = "cylinder",
+		half = { 4, 4, 2.65 },
+		maxLayer = 2,
+		cooldown = 0.25,
+	},
+	{
+		id = "rollingPin",
+		planetId = "donutMoon",
+		tier = 3,
+		shape = "block",
+		half = { 10, 3, 6 },
+		maxLayer = 3,
+		cooldown = 0.25,
+	},
+	{
+		id = "icingCannon",
+		planetId = "donutMoon",
+		tier = 4,
+		shape = "ball",
+		half = { 12, 12, 12 },
+		maxLayer = 4,
+		cooldown = 0.25,
+	},
+	{
+		id = "donutDrill",
+		planetId = "donutMoon",
+		tier = 5,
+		shape = "cylinder",
+		half = { 14, 14, 27 },
+		maxLayer = 5,
+		cooldown = 0.25,
+	},
+}
+
+return tools
