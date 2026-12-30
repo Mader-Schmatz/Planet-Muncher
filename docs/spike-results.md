@@ -33,6 +33,16 @@ Studio, 30.12.2026, Labytoby. Client und Server liefen auf demselben PC, das Pla
 
 Diese Werte gelten für die alten Werkzeuggrößen (Teelöffel 2,5 Studs). Der Nutzer hat danach 4 Studs gewählt, die Stufen 2 bis 4 beider Planeten sind mitgewachsen. Bagger und Donut-Bohrer sind gleich geblieben.
 
+### Zweiter Lauf mit den neuen Größen (Studio, 30.12.2026)
+
+| Frage | Ergebnis |
+|---|---|
+| Teelöffel, 1 Biss | als weiche Mulde zu sehen, 4,5 Studs tief |
+| Teelöffel, 5 Bisse auf dieselbe Stelle | 9 Studs tief |
+| Esslöffel, 1 Biss | 5,6 Studs tief |
+| Terrain nach „Speichern und neu laden“ | 0 von 1.048.576 Voxeln anders |
+| Esslöffel im Stehen, mehrere Bisse | nach 3 Bissen geht es nicht weiter. Vermutung: Grund außer Reichweite, noch zu prüfen |
+
 ## Erkenntnisse
 
 - Volumen immer selbst berechnen. Die Fill-Funktionen von Roblox sind bei kleinen Werkzeugen unbrauchbar ungenau.
@@ -43,7 +53,7 @@ Diese Werte gelten für die alten Werkzeuggrößen (Teelöffel 2,5 Studs). Der N
 ## Offen
 
 - Ursache des 184-ms-Frames beim Test mit 6 Spielern. Vermutung: das Füllen der 5 Testbereiche direkt vor der Messung. Der Test wartet jetzt vorher 3 Sekunden, das Ergebnis steht noch aus.
-- Kontrolle der neuen Werkzeuggrößen in Studio.
+- Esslöffel: Warum geht es im Stehen nach 3 Bissen nicht weiter?
 - Echter Rejoin und alle Werte auf dem Handy.
 
 Die Empfehlung für Phase 1 folgt danach.
