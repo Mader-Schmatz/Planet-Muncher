@@ -17,6 +17,7 @@ return {
 	["tool.icingCannon"] = "Icing Cannon",
 	["tool.donutDrill"] = "Donut Drill",
 	["hud.menu"] = "Tests",
+	["hud.view"] = "Change view (V)",
 	["hud.up"] = "To the top",
 	["hud.tool"] = "Tool: %s",
 	["hud.scale"] = "Size: %.1f",

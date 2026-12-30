@@ -11,6 +11,7 @@ local Balance = require(Shared.Config.Balance)
 local Locale = require(Shared.Locale)
 local Net = require(Shared.Net)
 local Tools = require(Shared.Config.Tools)
+local Camera = require(script.Parent.Camera)
 
 local PINK = Color3.fromRGB(232, 74, 128)
 local DARK = Color3.fromRGB(52, 28, 44)
@@ -129,7 +130,7 @@ function Hud.start()
 	local quick = Instance.new("Frame")
 	quick.AnchorPoint = Vector2.new(1, 0)
 	quick.Position = UDim2.new(1, -8, 0, 60)
-	quick.Size = UDim2.fromOffset(170, BUTTON_HEIGHT * 3 + 12)
+	quick.Size = UDim2.fromOffset(170, BUTTON_HEIGHT * 4 + 18)
 	quick.BackgroundTransparency = 1
 	quick.Parent = gui
 	layout:Clone().Parent = quick
@@ -144,7 +145,8 @@ function Hud.start()
 	button(quick, Locale.get("hud.up"), 2, function()
 		Net.get("GoUp"):FireServer()
 	end)
-	button(quick, Locale.get("hud.menu"), 3, function()
+	button(quick, Locale.get("hud.view"), 3, Camera.toggle)
+	button(quick, Locale.get("hud.menu"), 4, function()
 		panel.Visible = not panel.Visible
 	end)
 

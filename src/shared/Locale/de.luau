@@ -17,6 +17,7 @@ return {
 	["tool.icingCannon"] = "Zuckerguss-Kanone",
 	["tool.donutDrill"] = "Donut-Bohrer",
 	["hud.menu"] = "Tests",
+	["hud.view"] = "Ansicht wechseln (V)",
 	["hud.up"] = "Nach oben",
 	["hud.tool"] = "Werkzeug: %s",
 	["hud.scale"] = "Größe: %.1f",
