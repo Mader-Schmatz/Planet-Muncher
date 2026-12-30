@@ -41,7 +41,24 @@ Diese Werte gelten für die alten Werkzeuggrößen (Teelöffel 2,5 Studs). Der N
 | Teelöffel, 5 Bisse auf dieselbe Stelle | 9 Studs tief |
 | Esslöffel, 1 Biss | 5,6 Studs tief |
 | Terrain nach „Speichern und neu laden“ | 0 von 1.048.576 Voxeln anders |
+| Eigene Berechnung: Volumen | höchstens 0,72 % Abweichung |
+| Roblox-Fill: Volumen | 1,3 % (Bagger) bis 79,3 % (Strohhalm) |
+| Bagger-Biss | 4,7 ms im Mittel, 7,9 ms höchstens. Das Ziel < 5 ms gilt nur im Mittel |
+| Donut-Bohrer-Biss | 5,5 ms im Mittel, 8,9 ms höchstens |
+| Schlimmsten Stand laden | 0,81 s |
 | Esslöffel im Stehen, mehrere Bisse | nach 3 Bissen geht es nicht weiter. Vermutung: Grund außer Reichweite, noch zu prüfen |
+
+### Langer Frame im 6-Spieler-Test
+
+Der Ruckler kam vom Füllen der Testbereiche, nicht vom Graben: `countEaten` ging jedes Mal durch alle 1.048.576 Voxel. Jetzt zählt es nur veränderte Chunks und verteilt die Arbeit auf mehrere Frames. Je zwei Läufe:
+
+| | vorher | nachher |
+|---|---|---|
+| Längster Frame beim Füllen | 143 und 412 ms | 74 und 60 ms |
+| Längster Frame beim Graben | 45 und 83 ms | 39 und 41 ms |
+| Server im Mittel | 58,7 und 55,0 Hz | 59,7 und 58,2 Hz |
+
+Frames von 30 bis 55 ms gab es auch ohne Test. Vermutlich liegt das am Test-PC mit vier offenen Studio-Fenstern. Ob 60 Hz stabil sind, muss ein echter Roblox-Server zeigen.
 
 ## Erkenntnisse
 
@@ -52,7 +69,7 @@ Diese Werte gelten für die alten Werkzeuggrößen (Teelöffel 2,5 Studs). Der N
 
 ## Offen
 
-- Ursache des 184-ms-Frames beim Test mit 6 Spielern. Vermutung: das Füllen der 5 Testbereiche direkt vor der Messung. Der Test wartet jetzt vorher 3 Sekunden, das Ergebnis steht noch aus.
+- 60 Hz und Bisszeit auf einem echten Roblox-Server.
 - Esslöffel: Warum geht es im Stehen nach 3 Bissen nicht weiter?
 - Echter Rejoin und alle Werte auf dem Handy.
 
