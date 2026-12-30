@@ -20,7 +20,7 @@ Studio, 30.12.2026, Labytoby. Client und Server liefen auf demselben PC, das Pla
 |---|---|---|---|
 | Teelöffel-Biss sieht gut aus | weiches Loch | **verfehlt**, ein einzelner Biss ist kaum zu sehen | offen |
 | Terrain nach „Speichern und neu laden“ | 0 Voxel anders | 0 von 1.048.576 | offen |
-| Löcher nach echtem Rejoin | gleich | offen, braucht echten Speicher | offen |
+| Löcher nach echtem Rejoin | gleich | Prüfsumme über alle 1.048.576 Voxel zweimal gleich | offen |
 | Eigene Berechnung: Volumen | < 5 % | höchstens 1,86 % | – |
 | Roblox-Fill: Volumen | < 5 % | **verfehlt**, 1,3 % (Bagger) bis 101,7 % (Teelöffel) | – |
 | Bagger-Biss: Serverzeit | < 5 ms | 4,7 ms im Mittel, 7,0 ms höchstens | offen |
@@ -84,6 +84,34 @@ Roblox stellt die Figur nach dem Boden unter der **Körpermitte** auf, die Füß
 
 Vorschlag, nicht getestet: Beine auf dem Client mit `IKControl` auf die Bodenhöhe unter dem jeweiligen Fuß setzen.
 
+### Startgröße 0,6, Hinweis und Ego-Ansicht (Studio, 30.12.2026, Stand 7f91eee)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Teelöffel-Schacht senkrecht, Größe 0,6 | 5 von 5 Startpunkten: Die Figur fällt mit (bei Größe 1 nur 1 von 5) |
+| Aus dem Schacht heraus | Springen reicht nicht. „Nach oben“ half in 5 von 5 Fällen |
+| Stehen, Laufen, Springen bei 0,6 | Füße höchstens 0,09 Studs im Boden, 11,7 Studs/s, Sprung 4,4 Studs hoch |
+| Im Stehen graben bei 0,6, 5 Studs voraus | Teelöffel 5 Bisse, Esslöffel 2, Tortenheber 1, dann „Zu weit weg“ |
+| Hinweis „Zu weit weg, geh näher ran“ | erscheint und verschwindet nach 2,4 s |
+| Ansicht wechseln | funktioniert. Am PC ist die Maus in der Ego-Ansicht gefangen, zurück geht es mit V |
+| Sicht im engen Tunnel | von hinten sieht man mehr |
+| Sicht bei Größe 16 | Ego-Ansicht ist besser, die Figur verdeckt das Loch nicht |
+| Handy quer, iPhone 7 und Galaxy A06 | Der Sprungknopf überdeckte Schaltflächen. Seitdem liegen sie in einer Reihe oben |
+
+### Echter Rejoin im Roblox-Place (Studio, 30.12.2026, Stand 7f91eee)
+
+Speicher „echt“. Gegraben mit Teelöffel, Esslöffel (dabei ein Tunnel), Bagger und Donut-Bohrer, danach zweimal beendet und neu gestartet.
+
+| | Vorher | Rejoin 1 | Rejoin 2 |
+|---|---|---|---|
+| Prüfsumme 1 | 1587169637 | 1587169637 | 1587169637 |
+| Prüfsumme 2 | 1884159591 | 1884159591 | 1884159591 |
+| Leere Voxel | 670 | 670 | 670 |
+| Angebissene Voxel | 1.161 | 1.161 | 1.161 |
+| Ladezeit | – | 0,39 s | 0,49 s |
+
+Kurz nach dem Laden zeichnet Roblox entfernte Löcher noch grob, wenige Sekunden später fein. Die Daten sind dabei schon gleich.
+
 ## Erkenntnisse
 
 - Volumen immer selbst berechnen. Die Fill-Funktionen von Roblox sind bei kleinen Werkzeugen unbrauchbar ungenau.
@@ -94,9 +122,11 @@ Vorschlag, nicht getestet: Beine auf dem Client mit `IKControl` auf die Bodenhö
 ## Offen
 
 - 60 Hz und Bisszeit auf einem echten Roblox-Server.
-- Startgröße 0,6 (Entscheidung des Nutzers): In Studio prüfen, ob die Figur jetzt durch einen senkrechten Teelöffel-Schacht passt.
-- Hinweis „Zu weit weg“ in Studio prüfen.
+- Neue Knopfleiste oben auf kleinen Handys prüfen.
+- Ansicht: Entscheidung des Nutzers nach dem Handy-Test.
+- Licht im Roblox-Place: Helligkeit 2,98 statt 1,5 und zwei fremde Effekte (ColorGrading, Bloom), Herkunft ungeklärt.
+- Roblox führt das Erlebnis derzeit mit Altersangabe 13+. Vor dem Release klären, denn die Zielgruppe ist 8–12.
 - Füße über Löchern: Vorschlag mit `IKControl` prüfen.
-- Echter Rejoin und alle Werte auf dem Handy.
+- Alle Werte auf dem Handy, dazu ein Rejoin im veröffentlichten Spiel.
 
 Die Empfehlung für Phase 1 folgt danach.

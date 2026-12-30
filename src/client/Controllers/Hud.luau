@@ -113,8 +113,8 @@ function Hud.start()
 	hint.Visible = false
 
 	local panel = Instance.new("ScrollingFrame")
-	panel.Position = UDim2.new(0, 8, 0, 60)
-	panel.Size = UDim2.new(0, 230, 1, -68)
+	panel.Position = UDim2.new(0, 8, 0, 104)
+	panel.Size = UDim2.new(0, 230, 1, -112)
 	panel.BackgroundTransparency = 1
 	panel.BorderSizePixel = 0
 	panel.ScrollBarThickness = 4
@@ -128,12 +128,18 @@ function Hud.start()
 	layout.Parent = panel
 
 	local quick = Instance.new("Frame")
-	quick.AnchorPoint = Vector2.new(1, 0)
-	quick.Position = UDim2.new(1, -8, 0, 60)
-	quick.Size = UDim2.fromOffset(170, BUTTON_HEIGHT * 4 + 18)
+	-- One row at the top: the lower corners belong to the thumbstick and the jump button.
+	quick.AnchorPoint = Vector2.new(0.5, 0)
+	quick.Position = UDim2.new(0.5, 0, 0, 52)
+	quick.Size = UDim2.new(1, -16, 0, BUTTON_HEIGHT)
 	quick.BackgroundTransparency = 1
 	quick.Parent = gui
-	layout:Clone().Parent = quick
+	local quickWidth = Instance.new("UISizeConstraint")
+	quickWidth.MaxSize = Vector2.new(700, BUTTON_HEIGHT)
+	quickWidth.Parent = quick
+	local quickLayout = layout:Clone()
+	quickLayout.FillDirection = Enum.FillDirection.Horizontal
+	quickLayout.Parent = quick
 
 	local tool = 1
 	local toolButton: TextButton
@@ -149,6 +155,11 @@ function Hud.start()
 	button(quick, Locale.get("hud.menu"), 4, function()
 		panel.Visible = not panel.Visible
 	end)
+	for _, item in quick:GetChildren() do
+		if item:IsA("TextButton") then
+			item.Size = UDim2.new(0.25, -5, 1, 0)
+		end
+	end
 
 	addSlider(panel, 1)
 	for index, name in TEST_NAMES do
