@@ -151,6 +151,31 @@ local function distance(
 	return math.max(math.abs(right) - a, math.abs(up) - b, math.abs(forward) - c)
 end
 
+-- Keeps the plane formula stable for axis-aligned planes, where it would divide by zero.
+local MIN_NORMAL = 0.01
+
+-- Share of a unit cube behind a plane. `outside` is the signed distance of the cube centre from the plane in cube
+-- sizes, positive outside the bite. The normal must have length 1. Exact, replaces sampling for large flat surfaces.
+local function planeCoverage(outside: number, normalX: number, normalY: number, normalZ: number): number
+	local p = math.max(math.abs(normalX), MIN_NORMAL)
+	local q = math.max(math.abs(normalY), MIN_NORMAL)
+	local r = math.max(math.abs(normalZ), MIN_NORMAL)
+	local t = (p + q + r) / 2 - math.abs(outside)
+	if t <= 0 then
+		return if outside > 0 then 0 else 1
+	end
+	-- t is at most half the sum, so the last corner term is never needed.
+	local volume = t ^ 3
+		- math.max(0, t - p) ^ 3
+		- math.max(0, t - q) ^ 3
+		- math.max(0, t - r) ^ 3
+		+ math.max(0, t - p - q) ^ 3
+		+ math.max(0, t - p - r) ^ 3
+		+ math.max(0, t - q - r) ^ 3
+	local share = volume / (6 * p * q * r)
+	return if outside > 0 then share else 1 - share
+end
+
 local KIND: { [Shape]: number } = { ball = 1, cylinder = 2, block = 3 }
 
 -- Removes the bite from `levels`. Voxels of a layer above maxLayer are left untouched.
@@ -176,7 +201,10 @@ function DigMath.apply(levels: buffer, grid: Grid, bite: Bite, layerByY: { numbe
 	local maxY = math.min(grid.sizeY - 1, (bite.y + extentY) // size)
 	local maxZ = math.min(grid.sizeZ - 1, (bite.z + extentZ) // size)
 
-	local samples = if math.min(a, b, c) < SMALL_VOXELS * size then SAMPLES_SMALL else SAMPLES_LARGE
+	local small = math.min(a, b, c) < SMALL_VOXELS * size
+	local samples = if small then SAMPLES_SMALL else SAMPLES_LARGE
+	-- A curved surface bends away from its tangent plane, on average by this much within one voxel.
+	local bend = if kind == 1 then size / (12 * a) elseif kind == 2 then size / (24 * a) else 0
 	local step = size / samples
 	local firstSample = (step - size) / 2
 	local sampleWeight = 1 / samples ^ 3
@@ -211,7 +239,41 @@ function DigMath.apply(levels: buffer, grid: Grid, bite: Bite, layerByY: { numbe
 				end
 
 				local covered = 1
-				if centre > -cutoff then
+				local flat = false
+				if centre > -cutoff and not small then
+					-- With a single surface close to the voxel its tangent plane is precise enough. Edges are sampled.
+					if kind == 1 then
+						local length = centre + a
+						flat = true
+						covered = planeCoverage(centre / size + bend, dx / length, dy / length, dz / length)
+					elseif kind == 2 then
+						local radial = math.sqrt(right * right + up * up)
+						if math.abs(forward) - c <= -cutoff then
+							flat = true
+							local r, u = right / radial, up / radial
+							covered =
+								planeCoverage(centre / size + bend, r * rX + u * uX, r * rY + u * uY, r * rZ + u * uZ)
+						elseif radial - a <= -cutoff then
+							flat = true
+							covered = planeCoverage(centre / size, fX, fY, fZ)
+						end
+					else
+						local nearRight = math.abs(right) - a > -cutoff
+						local nearUp = math.abs(up) - b > -cutoff
+						local nearForward = math.abs(forward) - c > -cutoff
+						if nearRight and not nearUp and not nearForward then
+							flat = true
+							covered = planeCoverage(centre / size, rX, rY, rZ)
+						elseif nearUp and not nearRight and not nearForward then
+							flat = true
+							covered = planeCoverage(centre / size, uX, uY, uZ)
+						elseif nearForward and not nearRight and not nearUp then
+							flat = true
+							covered = planeCoverage(centre / size, fX, fY, fZ)
+						end
+					end
+				end
+				if centre > -cutoff and not flat then
 					covered = 0
 					for i = 0, samples - 1 do
 						local sx = firstSample + i * step
