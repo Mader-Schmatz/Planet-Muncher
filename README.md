@@ -18,4 +18,4 @@ selene src && stylua --check src tests
 
 ## Veröffentlichen
 
-Wer `release.txt` ändert und pusht, startet `.github/workflows/publish.yml`: testen, bauen, in Roblox veröffentlichen. Der Schlüssel liegt nur als GitHub-Secret `ROBLOX_API_KEY` vor, nie im Code. Nötiges Recht: `universe:publish` für dieses eine Spiel. Ohne Nutzung läuft er nach 60 Tagen ab.
+Wer `release.txt` ändert und pusht, startet `.github/workflows/publish.yml`: testen, bauen, in Roblox veröffentlichen. Der Schlüssel liegt nur als GitHub-Secret `ROBLOX_API_KEY` vor, nie im Code. Nötiges Recht: `universe:publish` für dieses eine Spiel. Ohne Nutzung läuft er nach 60 Tagen ab. Das Place darf dabei nicht in Roblox Studio offen sein, sonst lehnt Roblox den Upload ab.

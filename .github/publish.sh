@@ -35,6 +35,10 @@ for _ in $(seq 1 40); do
       echo "::notice::Published version $(jq -r '.response.revisionId' <<<"$state")"
       exit 0
     fi
+    if grep -q PlaceOngoingTeamCreateSession <<<"$state"; then
+      echo "::error::The place is still open in Roblox Studio. Close it there, then run this job again."
+      exit 1
+    fi
     echo "::error::Roblox did not publish: $(jq -c '.error // .response' <<<"$state")"
     exit 1
   fi
