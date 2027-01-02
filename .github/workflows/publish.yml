@@ -4,7 +4,7 @@ name: Publish to Roblox
 
 on:
   push:
-    branches: [main, claude/project-thread-6it5gl]
+    branches: [main, "claude/**"]
     paths: [release.txt]
 
 permissions:
