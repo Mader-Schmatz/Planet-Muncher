@@ -99,7 +99,7 @@ function DigService.dig(player: Player, target: unknown)
 	}
 	if result.changed then
 		Stomach.add(data.stomach, result.removedByLayer)
-		StomachService.changed(player)
+		StomachService.bitten(player)
 		local calories, deepest = 0, 1
 		for layer, units in result.removedByLayer do
 			calories += units / DigMath.UNITS_PER_VOXEL * Layers[layer].calories

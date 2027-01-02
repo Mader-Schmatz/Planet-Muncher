@@ -28,6 +28,7 @@ end
 local dirty: { [Player]: boolean } = {}
 local atStation: { [Player]: boolean } = {}
 local raining: { [Player]: boolean } = {}
+local lastBite: { [Player]: number } = {}
 
 function StomachService.capacity(data: Types.PlayerData): number
 	return Economy.upgradeValue(Upgrades.stomach, data.upgrades.stomach)
@@ -35,6 +36,12 @@ end
 
 -- Marks the state for the next update to the client.
 function StomachService.changed(player: Player)
+	dirty[player] = true
+end
+
+-- Large characters reach the cake from the station. Without a pause they would never have to stop eating.
+function StomachService.bitten(player: Player)
+	lastBite[player] = os.clock()
 	dirty[player] = true
 end
 
@@ -109,7 +116,8 @@ local function update(player: Player, seconds: number)
 	end
 
 	local speed = Economy.upgradeValue(Upgrades.digestion, data.upgrades.digestion)
-	if not there then
+	local paused = os.clock() - (lastBite[player] or -math.huge) < Balance.Stomach.BITE_PAUSE_SECONDS
+	if not there or paused then
 		speed *= Economy.upgradeValue(Upgrades.auto, data.upgrades.auto)
 	end
 	local gained = Stomach.digest(data.stomach, speed * seconds, caloriesByLayer)
@@ -128,6 +136,7 @@ function StomachService.forget(player: Player)
 	dirty[player] = nil
 	atStation[player] = nil
 	raining[player] = nil
+	lastBite[player] = nil
 end
 
 function StomachService.start()

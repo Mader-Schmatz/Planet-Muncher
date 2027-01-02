@@ -108,7 +108,7 @@ function Shop.start(gui: ScreenGui)
 	close.BackgroundColor3 = Ui.DARK
 
 	local list = Instance.new("ScrollingFrame")
-	list.Position = UDim2.new(0, 4, 0, 38)
+	list.Position = UDim2.fromOffset(4, 38)
 	list.Size = UDim2.new(1, -8, 1, -44)
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0

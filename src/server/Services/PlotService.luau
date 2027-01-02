@@ -269,7 +269,7 @@ function PlotService.isAtStation(plot: Plot, position: Vector3, scale: number): 
 	local station = plot.station.Position
 	local radius = Balance.Stomach.STATION_RADIUS + Balance.Stomach.STATION_RADIUS_PER_SCALE * scale
 	local offset = (position - station) * Vector3.new(1, 0, 1)
-	return offset.Magnitude <= radius and position.Y > station.Y
+	return offset.Magnitude <= radius and position.Y > station.Y and position.Z < plot.origin.Z
 end
 
 -- Puts the player on the station, looking at the cake.

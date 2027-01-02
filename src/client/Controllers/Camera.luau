@@ -12,8 +12,8 @@ local Net = require(ReplicatedStorage.Shared.Net)
 -- On a computer the first-person view locks the mouse, so buttons are out of reach and a key is needed.
 local TOGGLE_KEY = Enum.KeyCode.V
 
--- From the station the cake lies towards +Z. Looking slightly down shows the place to dig.
-local CAKE_DIRECTION = Vector3.new(0, -0.45, 1).Unit
+-- From the station the cake lies towards +Z. Looking down further would move the cake behind the display at the top.
+local CAKE_DIRECTION = Vector3.new(0, -0.2, 1).Unit
 local ZOOM_SHARE = 0.8 -- of the largest distance, after leaving the first-person view
 local ZOOM_SECONDS = 0.3
 local SUBJECT_SECONDS = 3 -- how long a new character may take to become the camera subject
@@ -53,6 +53,7 @@ function Camera.toggle()
 	local nearest = player.CameraMinZoomDistance
 	local wanted = math.max(nearest, player.CameraMaxZoomDistance * ZOOM_SHARE)
 	player.CameraMinZoomDistance = wanted
+	wanted = player.CameraMinZoomDistance -- the engine rounds it
 	task.wait(ZOOM_SECONDS)
 	if player.CameraMinZoomDistance == wanted then -- unless the server set a new one meanwhile
 		player.CameraMinZoomDistance = nearest
