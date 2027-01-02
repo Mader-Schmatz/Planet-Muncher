@@ -15,3 +15,7 @@ selene src && stylua --check src tests
 - Preise und Spielzeit: [docs/economy.md](docs/economy.md)
 - Technik-Test aus Phase 0: [docs/spike-checklist.md](docs/spike-checklist.md)
 - Messwerte: [docs/spike-results.md](docs/spike-results.md)
+
+## Veröffentlichen
+
+Wer `release.txt` ändert und pusht, startet `.github/workflows/publish.yml`: testen, bauen, in Roblox veröffentlichen. Der Schlüssel liegt nur als GitHub-Secret `ROBLOX_API_KEY` vor, nie im Code. Nötiges Recht: `universe:publish` für dieses eine Spiel. Ohne Nutzung läuft er nach 60 Tagen ab.
