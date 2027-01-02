@@ -15,6 +15,7 @@ return {
 		WALL_THICKNESS = 8,
 		WALL_HEIGHT = 400, -- above the surface
 		LOAD_BUDGET_SECONDS = 0.006, -- terrain work per frame while loading
+		SCRATCH_SIZES = 64, -- different box sizes whose terrain tables are kept for reuse
 	},
 	Dig = {
 		PENETRATION = 0.6, -- how far the bite centre moves into the cake, relative to half the bite depth

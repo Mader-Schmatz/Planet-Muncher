@@ -17,7 +17,7 @@ local PINK = Color3.fromRGB(232, 74, 128)
 local DARK = Color3.fromRGB(52, 28, 44)
 local WHITE = Color3.new(1, 1, 1)
 local BUTTON_HEIGHT = 44 -- comfortable touch target
-local TEST_NAMES = { "reload", "volume", "biteTime", "sixPlayers", "worstLoad", "reset" }
+local TEST_NAMES = { "reload", "volume", "biteTime", "sixPlayers", "worstLoad", "biteParts", "reset" }
 local HINT_SECONDS = 1.5
 
 local Hud = {}

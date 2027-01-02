@@ -62,6 +62,70 @@ function CakeTerrain.fill(origin: Vector3, grid: DigMath.Grid)
 	end
 end
 
+type Cube<T> = { { { T } } }
+
+-- WriteVoxels needs tables of exactly the box size. Bites repeat a few sizes, so the tables are reused instead of
+-- creating hundreds of them per bite.
+local scratch: { [number]: { materials: Cube<Enum.Material>, occupancies: Cube<number> } } = {}
+local scratchCount = 0
+
+local function newCube<T>(sizeX: number, sizeY: number, sizeZ: number, value: T): Cube<T>
+	local cube = table.create(sizeX)
+	for x = 1, sizeX do
+		local plane = table.create(sizeY)
+		for y = 1, sizeY do
+			plane[y] = table.create(sizeZ, value)
+		end
+		cube[x] = plane
+	end
+	return cube
+end
+
+-- Converts an inclusive voxel box of the level buffer to what WriteVoxels expects. Valid until the next call.
+function CakeTerrain.prepare(
+	grid: DigMath.Grid,
+	levels: buffer,
+	x0: number,
+	y0: number,
+	z0: number,
+	x1: number,
+	y1: number,
+	z1: number,
+	fresh: boolean? -- skips the reuse, only to compare both ways
+): (Cube<Enum.Material>, Cube<number>)
+	local sizeX, sizeY, sizeZ = x1 - x0 + 1, y1 - y0 + 1, z1 - z0 + 1
+	local key = sizeX + 1024 * (sizeY + 1024 * sizeZ)
+	local cubes = if fresh then nil else scratch[key]
+	if not cubes then
+		cubes = {
+			materials = newCube(sizeX, sizeY, sizeZ, AIR),
+			occupancies = newCube(sizeX, sizeY, sizeZ, 0),
+		}
+		if not fresh then
+			if scratchCount >= Balance.Plot.SCRATCH_SIZES then
+				table.clear(scratch)
+				scratchCount = 0
+			end
+			scratch[key] = cubes
+			scratchCount += 1
+		end
+	end
+	local materials, occupancies = cubes.materials, cubes.occupancies
+	for x = x0, x1 do
+		local materialPlane, occupancyPlane = materials[x - x0 + 1], occupancies[x - x0 + 1]
+		for y = y0, y1 do
+			local solid = materialByY[y + 1]
+			local materialRow, occupancyRow = materialPlane[y - y0 + 1], occupancyPlane[y - y0 + 1]
+			for z = z0, z1 do
+				local level = buffer.readu8(levels, DigMath.index(grid, x, y, z))
+				materialRow[z - z0 + 1] = if level == 0 then AIR else solid
+				occupancyRow[z - z0 + 1] = DigMath.levelToOccupancy(level)
+			end
+		end
+	end
+	return materials, occupancies
+end
+
 -- Draws an inclusive voxel box of the level buffer.
 function CakeTerrain.draw(
 	origin: Vector3,
@@ -74,28 +138,7 @@ function CakeTerrain.draw(
 	y1: number,
 	z1: number
 )
-	local materials: { { { Enum.Material } } } = table.create(x1 - x0 + 1)
-	local occupancies: { { { number } } } = table.create(x1 - x0 + 1)
-	for x = x0, x1 do
-		local materialPlane = table.create(y1 - y0 + 1)
-		local occupancyPlane = table.create(y1 - y0 + 1)
-		for y = y0, y1 do
-			local solid = materialByY[y + 1]
-			local materialRow = table.create(z1 - z0 + 1, solid)
-			local occupancyRow = table.create(z1 - z0 + 1, 1)
-			for z = z0, z1 do
-				local level = buffer.readu8(levels, DigMath.index(grid, x, y, z))
-				if level == 0 then
-					materialRow[z - z0 + 1] = AIR
-				end
-				occupancyRow[z - z0 + 1] = DigMath.levelToOccupancy(level)
-			end
-			materialPlane[y - y0 + 1] = materialRow
-			occupancyPlane[y - y0 + 1] = occupancyRow
-		end
-		materials[x - x0 + 1] = materialPlane
-		occupancies[x - x0 + 1] = occupancyPlane
-	end
+	local materials, occupancies = CakeTerrain.prepare(grid, levels, x0, y0, z0, x1, y1, z1)
 	terrain:WriteVoxels(CakeTerrain.region(origin, x0, y0, z0, x1, y1, z1), VOXEL, materials, occupancies)
 end
 

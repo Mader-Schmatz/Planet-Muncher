@@ -33,6 +33,7 @@ return {
 	["test.biteTime"] = "Bisszeit messen",
 	["test.sixPlayers"] = "6 Spieler graben",
 	["test.worstLoad"] = "Schlimmsten Stand laden",
+	["test.biteParts"] = "Biss-Zeiten aufteilen",
 	["test.reset"] = "Kuchen zurücksetzen",
 	["result.running"] = "Läuft: %s …",
 	["result.failed"] = "Test abgebrochen: %s",
@@ -41,6 +42,7 @@ return {
 	["result.biteTime"] = "%s: Mittel %.2f ms, Maximum %.2f ms",
 	["result.sixPlayers"] = "6 Spieler: %.1f Hz im Mittel, längster Frame %.1f ms, %d Bisse, längster Biss %.2f ms",
 	["result.worstLoad"] = "Schlimmster Stand: %d Zeichen, geladen in %.2f s",
+	["result.biteParts"] = "Biss-Zeiten stehen im Server-Protokoll",
 	["result.reset"] = "Kuchen ist wieder voll.",
 	["result.loaded"] = "Spielstand geladen: %d Bereiche mit Löchern in %.2f s",
 }

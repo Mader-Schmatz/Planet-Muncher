@@ -192,6 +192,82 @@ function tests.sixPlayers(player, _plot)
 	end
 end
 
+-- Splits the time of excavator bites into maths, tables and WriteVoxels, and prints the slowest bites.
+-- Runs the same load twice: with new tables for every bite (as in phase 0) and with reused ones.
+function tests.biteParts(player, _plot)
+	local plots = PlotService.freePlots()
+	local excavator = Tools[5]
+	assert(excavator.id == "excavator", "wrong tool")
+	for _, fresh in { true, false } do
+		for _, plot in plots do
+			plot.busy = true
+			PlotService.restore(plot, "")
+		end
+		task.wait(Config.SETTLE_SECONDS)
+		local random = Random.new(2)
+		local rows: { { number } } = {}
+		local nextBite = os.clock()
+		local started = nextBite
+		local turn = 0
+		while os.clock() - started < Config.SIX_PLAYER_SECONDS do
+			while os.clock() >= nextBite do
+				nextBite += Config.BOT_BITE_SECONDS / #plots
+				turn = turn % #plots + 1
+				local plot = plots[turn]
+				local bite = randomBite(random, excavator)
+				local heap = gcinfo()
+				local t0 = os.clock()
+				local r = DigMath.apply(plot.levels, GRID, bite, CakeTerrain.layerByY, ALL_LAYERS)
+				local t1 = os.clock()
+				if r.changed then
+					local materials, occupancies = CakeTerrain.prepare(
+						GRID, plot.levels, r.minX, r.minY, r.minZ, r.maxX, r.maxY, r.maxZ, fresh
+					)
+					local t2 = os.clock()
+					terrain:WriteVoxels(
+						CakeTerrain.region(plot.origin, r.minX, r.minY, r.minZ, r.maxX, r.maxY, r.maxZ),
+						VOXEL, materials, occupancies
+					)
+					local t3 = os.clock()
+					table.insert(rows, { t3 - t0, t1 - t0, t2 - t1, t3 - t2, gcinfo() - heap, t0 - started })
+				end
+			end
+			RunService.Heartbeat:Wait()
+		end
+		for column, name in { "total", "maths", "tables", "write" } do
+			table.sort(rows, function(a, b)
+				return a[column] < b[column]
+			end)
+			local sum = 0
+			for _, row in rows do
+				sum += row[column]
+			end
+			local function at(share: number): number
+				return rows[math.max(1, math.ceil(#rows * share))][column] * 1000
+			end
+			print(string.format(
+				"[biteParts] fresh=%s %s n=%d mean=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f ms",
+				tostring(fresh), name, #rows, sum / #rows * 1000, at(0.5), at(0.95), at(0.99), at(1)
+			))
+		end
+		table.sort(rows, function(a, b)
+			return a[1] > b[1]
+		end)
+		for index = 1, math.min(8, #rows) do
+			local row = rows[index]
+			print(string.format(
+				"[biteParts] slow %d at %.1fs total=%.2f maths=%.2f tables=%.2f write=%.2f ms heap=%+d KB",
+				index, row[6], row[1] * 1000, row[2] * 1000, row[3] * 1000, row[4] * 1000, row[5]
+			))
+		end
+		for _, plot in plots do
+			clearPlot(plot)
+			task.wait()
+		end
+	end
+	report(player, "result.biteParts")
+end
+
 -- Occupancy as the engine reports it, negative for a material that does not belong to the layer.
 local function snapshot(plot: PlotService.Plot): buffer
 	local values = buffer.create(DigMath.voxelCount(GRID) * 4)

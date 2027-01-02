@@ -33,6 +33,7 @@ return {
 	["test.biteTime"] = "Measure bite time",
 	["test.sixPlayers"] = "6 players digging",
 	["test.worstLoad"] = "Load worst save",
+	["test.biteParts"] = "Split bite times",
 	["test.reset"] = "Reset cake",
 	["result.running"] = "Running: %s …",
 	["result.failed"] = "Test aborted: %s",
@@ -41,6 +42,7 @@ return {
 	["result.biteTime"] = "%s: mean %.2f ms, maximum %.2f ms",
 	["result.sixPlayers"] = "6 players: %.1f Hz mean, longest frame %.1f ms, %d bites, longest bite %.2f ms",
 	["result.worstLoad"] = "Worst save: %d characters, loaded in %.2f s",
+	["result.biteParts"] = "Bite times are in the server log",
 	["result.reset"] = "The cake is full again.",
 	["result.loaded"] = "Save loaded: %d areas with holes in %.2f s",
 }
