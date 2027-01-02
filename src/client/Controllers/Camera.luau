@@ -18,7 +18,7 @@ local SUBJECT_SECONDS = 3 -- how long a new character may take to become the cam
 
 local Camera = {}
 
--- The standard camera keeps the direction it finds, so turning it once is enough.
+-- Turns the camera once, after that the player controls it as usual.
 local function faceCake()
 	local character = Players.LocalPlayer.Character
 	local started = os.clock()
@@ -29,7 +29,10 @@ local function faceCake()
 			RunService.RenderStepped:Wait()
 			local focus = camera.Focus.Position
 			local distance = (camera.CFrame.Position - focus).Magnitude
+			-- The follow camera on phones restores its last direction unless the type changes in between.
+			camera.CameraType = Enum.CameraType.Scriptable
 			camera.CFrame = CFrame.lookAlong(focus - CAKE_DIRECTION * distance, CAKE_DIRECTION)
+			camera.CameraType = Enum.CameraType.Custom
 			return
 		end
 		RunService.RenderStepped:Wait()
