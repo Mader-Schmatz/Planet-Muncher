@@ -16,7 +16,7 @@ local State = require(script.Parent.State)
 local Ui = require(script.Parent.Ui)
 
 local UPGRADE_ORDER = { "stomach", "digestion", "auto" }
-local ROW_HEIGHT = 56
+local ROW_HEIGHT = 50
 local MARK = Locale.get("number.decimal")
 
 local Shop = {}
@@ -70,6 +70,16 @@ local function effect(id: string, level: number, state: Types.State): string
 	return amount(value)
 end
 
+-- Places the window below the display, whose height depends on the orientation.
+function Shop.place(top: number)
+	window.Position = UDim2.new(0.5, 0, 0, top)
+	window.Size = UDim2.new(1, -16, 1, -top - 8)
+end
+
+function Shop.isOpen(): boolean
+	return window.Visible
+end
+
 function Shop.toggle()
 	window.Visible = not window.Visible
 end
@@ -78,8 +88,6 @@ function Shop.start(gui: ScreenGui)
 	window = Instance.new("Frame")
 	window.Name = "Shop"
 	window.AnchorPoint = Vector2.new(0.5, 0)
-	window.Position = UDim2.new(0.5, 0, 0, 104)
-	window.Size = UDim2.new(1, -16, 1, -112)
 	window.BackgroundColor3 = Ui.PINK
 	window.BackgroundTransparency = 0.1
 	window.BorderSizePixel = 0
@@ -87,21 +95,21 @@ function Shop.start(gui: ScreenGui)
 	window.ZIndex = 5
 	window.Visible = false
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(460, 320)
+	limit.MaxSize = Vector2.new(460, 280)
 	limit.Parent = window
 	Ui.round(window, 12)
 
-	local title = Ui.label(window, UDim2.new(1, -60, 0, 40), 20)
+	local title = Ui.label(window, UDim2.new(1, -60, 0, 34), 20)
 	title.BackgroundTransparency = 1
 	title.Text = Locale.get("shop.title")
-	local close = Ui.button(window, UDim2.fromOffset(44, 40), "X", Shop.toggle)
+	local close = Ui.button(window, UDim2.fromOffset(44, 34), "X", Shop.toggle)
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.new(1, -2, 0, 2)
 	close.BackgroundColor3 = Ui.DARK
 
 	local list = Instance.new("ScrollingFrame")
-	list.Position = UDim2.new(0, 4, 0, 44)
-	list.Size = UDim2.new(1, -8, 1, -50)
+	list.Position = UDim2.new(0, 4, 0, 38)
+	list.Size = UDim2.new(1, -8, 1, -44)
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
 	list.ScrollBarThickness = 4

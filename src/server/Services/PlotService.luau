@@ -10,6 +10,7 @@ local Base64 = require(Shared.Core.Base64)
 local ChunkMask = require(Shared.Core.ChunkMask)
 local DigMath = require(Shared.Core.DigMath)
 local Layers = require(Shared.Config.Layers)
+local Net = require(Shared.Net)
 local CakeTerrain = require(script.Parent.CakeTerrain)
 
 local Config = Balance.Plot
@@ -285,6 +286,7 @@ function PlotService.goUp(player: Player)
 	local position = station.Position + Vector3.yAxis * (station.Size.X / 2 + standing)
 	character:PivotTo(CFrame.lookAlong(position, Vector3.zAxis))
 	root.AssemblyLinearVelocity = Vector3.zero
+	Net.get("Report"):FireClient(player, "placed", {}) -- the client turns its camera to the cake
 end
 
 return PlotService

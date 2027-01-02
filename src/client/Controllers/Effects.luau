@@ -19,10 +19,17 @@ local State = require(script.Parent.State)
 local Ui = require(script.Parent.Ui)
 
 local NUMBER_SECONDS = 0.8
-local CRUMBS_PER_BITE = 10
-local RAIN_HEIGHT = 30
-local RAIN_RATE = 60
+local CRUMBS_PER_BITE = 6
+local CRUMB_SIZE = 0.5
+local CRUMB_SPEED = 22
+local CRUMB_SECONDS = 0.7
+local CRUMB_SHADE = 0.78
+local RAIN_RATE = 20 -- crumbs per second
+local RAIN_RADIUS = 14
+local RAIN_SECONDS = 1.5
 local MARK = Locale.get("number.decimal")
+
+local random = Random.new()
 
 local Effects = {}
 
@@ -38,14 +45,21 @@ local function anchor(size: Vector3): Part
 	return part
 end
 
-local function crumbs(color: Color3, size: number): ParticleEmitter
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Color = ColorSequence.new(color)
-	emitter.LightEmission = 0
-	emitter.Size = NumberSequence.new(size, 0)
-	emitter.Lifetime = NumberRange.new(0.4, 0.8)
-	emitter.Enabled = false
-	return emitter
+-- Small cubes, a bit darker than the cake so they stand out from it.
+local function crumb(position: Vector3, velocity: Vector3, color: { number }, size: number, seconds: number)
+	local part = anchor(Vector3.one * size)
+	part.Anchored = false
+	part.Transparency = 0
+	part.Massless = true
+	part.CastShadow = false
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Color = Color3.fromRGB(color[1] * CRUMB_SHADE, color[2] * CRUMB_SHADE, color[3] * CRUMB_SHADE)
+	part.CFrame = CFrame.new(position) * CFrame.Angles(random:NextNumber(0, 6), random:NextNumber(0, 6), 0)
+	part.Parent = Workspace
+	part.AssemblyLinearVelocity = velocity
+	part.AssemblyAngularVelocity = random:NextUnitVector() * 10
+	Debris:AddItem(part, seconds)
 end
 
 local function billboard(parent: Instance, text: string, color: Color3, pixels: number): (BillboardGui, TextLabel)
@@ -71,13 +85,12 @@ local function onBite(position: Vector3, calories: number, layer: number)
 	local color = Layers[layer].color
 	local part = anchor(Vector3.one)
 	part.Position = position
-	local emitter = crumbs(Color3.fromRGB(color[1], color[2], color[3]), 0.6 * scale ^ 0.7)
-	emitter.Speed = NumberRange.new(6 * scale ^ 0.5, 14 * scale ^ 0.5)
-	emitter.SpreadAngle = Vector2.new(50, 50)
-	emitter.Acceleration = Vector3.new(0, -40, 0)
-	emitter.Parent = part
 	part.Parent = Workspace
-	emitter:Emit(CRUMBS_PER_BITE)
+	local speed = CRUMB_SPEED * scale ^ 0.5
+	for _ = 1, CRUMBS_PER_BITE do
+		local sideways = random:NextUnitVector() * Vector3.new(0.6, 0, 0.6)
+		crumb(position, (sideways + Vector3.yAxis) * speed, color, CRUMB_SIZE * scale ^ 0.8, CRUMB_SECONDS)
+	end
 	if calories >= 1 then
 		local gui, label = billboard(part, "+" .. Format.number(calories, MARK), Ui.WHITE, 26)
 		local info = TweenInfo.new(NUMBER_SECONDS)
@@ -101,22 +114,20 @@ function Effects.start()
 	end
 	CollectionService:GetInstanceAddedSignal("Station"):Connect(addSign)
 
-	local cloud = anchor(Vector3.new(60, 1, 60))
-	local rain = crumbs(Color3.fromRGB(236, 186, 110), 1)
-	rain.EmissionDirection = Enum.NormalId.Bottom
-	rain.Speed = NumberRange.new(25, 35)
-	rain.Lifetime = NumberRange.new(1.5)
-	rain.Rate = RAIN_RATE
-	rain.Parent = cloud
-	cloud.Parent = Workspace
-	State.onChange(function(state)
-		rain.Enabled = state.rain
-	end)
+	local nextCrumb = 0
 	RunService.Heartbeat:Connect(function()
+		local state = State.current()
 		local camera = Workspace.CurrentCamera
-		if rain.Enabled and camera then
-			cloud.Position = camera.Focus.Position + Vector3.yAxis * RAIN_HEIGHT
+		local now = os.clock()
+		if not state or not state.rain or not camera or now < nextCrumb then
+			return
 		end
+		nextCrumb = now + 1 / RAIN_RATE
+		local scale = Growth.scale(state.lifetimeCalories, Balance.Growth)
+		local spread = RAIN_RADIUS * scale
+		local offset = Vector3.new(random:NextNumber(-spread, spread), spread, random:NextNumber(-spread, spread))
+		local layer = Layers[random:NextInteger(1, #Layers)]
+		crumb(camera.Focus.Position + offset, Vector3.zero, layer.color, CRUMB_SIZE * 1.5 * scale, RAIN_SECONDS)
 	end)
 end
 

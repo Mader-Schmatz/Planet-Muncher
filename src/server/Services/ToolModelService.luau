@@ -40,6 +40,8 @@ function ToolModelService.update(player: Player)
 		part.Size = Vector3.new(piece.size[1], piece.size[2], piece.size[3]) * scale
 		part.CFrame = hand.CFrame * CFrame.new(Vector3.new(piece.at[1], piece.at[2], piece.at[3]) * scale)
 		part.Color = Color3.fromRGB(piece.color[1], piece.color[2], piece.color[3])
+		part.TopSurface = Enum.SurfaceType.Smooth
+		part.BottomSurface = Enum.SurfaceType.Smooth
 		part.CanCollide = false
 		part.CanTouch = false
 		part.CanQuery = false

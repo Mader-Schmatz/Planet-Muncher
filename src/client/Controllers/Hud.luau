@@ -23,6 +23,9 @@ local Ui = require(script.Parent.Ui)
 
 local HINT_SECONDS = 1.5
 local PULSE_SPEED = 6
+local GAP = 4
+local INFO_HEIGHT = 22
+local HINT_HEIGHT = 34
 local MARK = Locale.get("number.decimal")
 
 local Hud = {}
@@ -70,22 +73,34 @@ function Hud.start(): ScreenGui
 	local top = Instance.new("Frame")
 	top.AnchorPoint = Vector2.new(0.5, 0)
 	top.Position = UDim2.new(0.5, 0, 0, 4)
-	top.Size = UDim2.new(1, -16, 0, 96)
+	top.Size = UDim2.new(1, -16, 0, 0)
 	top.BackgroundTransparency = 1
 	top.Parent = gui
 	local width = Instance.new("UISizeConstraint")
-	width.MaxSize = Vector2.new(560, 96)
+	width.MaxSize = Vector2.new(720, math.huge)
 	width.Parent = top
-	Ui.list(top, Enum.FillDirection.Vertical, 4)
+	Ui.list(top, Enum.FillDirection.Vertical, GAP)
 
-	local numbers = row(top, 1, 22)
-	local calories = Ui.label(numbers, UDim2.new(0.5, -3, 1, 0), 16)
-	local size = Ui.label(numbers, UDim2.new(0.5, -3, 1, 0), 16)
-	local bars = row(top, 2, 22)
-	local _, setStomach = Ui.bar(bars, UDim2.new(0.5, -3, 1, 0), Ui.PINK, 14)
-	local _, setPlanet = Ui.bar(bars, UDim2.new(0.5, -3, 1, 0), Ui.GREEN, 14)
+	local info = Instance.new("Frame")
+	info.BackgroundTransparency = 1
+	info.LayoutOrder = 1
+	info.Parent = top
+	local grid = Instance.new("UIGridLayout")
+	grid.CellPadding = UDim2.fromOffset(GAP, GAP)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = info
+	local cell = UDim2.fromScale(0.5, 1) -- the grid sets the real size
+	local calories = Ui.label(info, cell, 16)
+	local size = Ui.label(info, cell, 16)
+	local _, setStomach = Ui.bar(info, cell, Ui.PINK, 14)
+	local _, setPlanet = Ui.bar(info, cell, Ui.GREEN, 14)
+	for index, item in info:GetChildren() do
+		if item:IsA("GuiObject") then
+			item.LayoutOrder = index
+		end
+	end
 
-	local buttons = row(top, 3, Ui.BUTTON_HEIGHT)
+	local buttons = row(top, 2, Ui.BUTTON_HEIGHT)
 	local third = UDim2.new(1 / 3, -4, 1, 0)
 	local pulsing: { [string]: TextButton } = {
 		shop = Ui.button(buttons, third, Locale.get("hud.shop"), Shop.toggle),
@@ -95,12 +110,11 @@ function Hud.start(): ScreenGui
 	}
 	Ui.button(buttons, third, Locale.get("hud.view"), Camera.toggle)
 
-	local hint = Ui.label(gui, UDim2.new(1, -16, 0, 34), 16)
+	local hint = Ui.label(gui, UDim2.new(1, -16, 0, HINT_HEIGHT), 16)
 	hint.AnchorPoint = Vector2.new(0.5, 0)
-	hint.Position = UDim2.new(0.5, 0, 0, 106)
 	hint.Visible = false
 	local hintWidth = Instance.new("UISizeConstraint")
-	hintWidth.MaxSize = Vector2.new(440, 34)
+	hintWidth.MaxSize = Vector2.new(440, HINT_HEIGHT)
 	hintWidth.Parent = hint
 
 	local lasting: string? = nil -- tutorial or rain, shown while nothing more urgent happens
@@ -130,7 +144,11 @@ function Hud.start(): ScreenGui
 			share,
 			if state.stomachFull then Locale.get("hud.stomachFull") else Locale.get("hud.stomach", share * 100 // 1)
 		)
-		local percent = string.gsub(string.format("%.1f", math.floor(state.eatenShare * 1000) / 10), "%.", MARK)
+		-- Two decimals at first, otherwise the early bites would seem to change nothing.
+		local value = state.eatenShare * 100
+		local digits = if value < 10 then 2 else 1
+		value = math.floor(value * 10 ^ digits) / 10 ^ digits
+		local percent = string.gsub(string.format(`%.{digits}f`, value), "%.", MARK)
 		setPlanet(state.eatenShare / Balance.Planet.DONE_SHARE, Locale.get("hud.planet", percent))
 
 		local key, button = Tutorial.step(tutorialInput(state))
@@ -152,6 +170,8 @@ function Hud.start(): ScreenGui
 	end)
 
 	RunService.RenderStepped:Connect(function()
+		hint.TextTransparency = if Shop.isOpen() then 1 else 0
+		hint.BackgroundTransparency = if Shop.isOpen() then 1 else 0.25
 		local glow = (math.sin(os.clock() * PULSE_SPEED) + 1) / 2
 		for name, button in pulsing do
 			button.BackgroundColor3 = if name == pulse then Ui.PINK:Lerp(Ui.YELLOW, glow) else Ui.PINK
@@ -159,7 +179,9 @@ function Hud.start(): ScreenGui
 	end)
 
 	Net.get("Report").OnClientEvent:Connect(function(kind: string, values: { any })
-		if kind == "blocked" or kind == "tooFar" or kind == "stomachFull" or kind == "loadFailed" then
+		if kind == "stomachFull" then
+			flash(Locale.get("tutorial.full")) -- says what to do, not only what is wrong
+		elseif kind == "blocked" or kind == "tooFar" or kind == "loadFailed" then
 			flash(Locale.get("hud." .. kind))
 			if kind == "loadFailed" then
 				hintUntil = math.huge -- stays, nothing else can happen
@@ -170,7 +192,23 @@ function Hud.start(): ScreenGui
 	end)
 
 	Shop.start(gui)
+
+	-- Held sideways, a phone has little height: everything goes into one line then.
+	local function arrange()
+		local screen = gui.AbsoluteSize
+		local wide = screen.X > screen.Y
+		local columns, rows = if wide then 4 else 2, if wide then 1 else 2
+		local infoHeight = rows * INFO_HEIGHT + (rows - 1) * GAP
+		grid.CellSize = UDim2.new(1 / columns, -GAP * (columns - 1) / columns, 0, INFO_HEIGHT)
+		info.Size = UDim2.new(1, 0, 0, infoHeight)
+		local height = infoHeight + GAP + Ui.BUTTON_HEIGHT
+		top.Size = UDim2.new(1, -16, 0, height)
+		hint.Position = UDim2.new(0.5, 0, 0, height + 10)
+		Shop.place(height + 10)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	arrange()
 	return gui
 end
 

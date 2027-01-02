@@ -16,8 +16,8 @@ local Developer = {}
 
 local function build(gui: ScreenGui): (TextLabel, TextLabel, TextLabel, ScrollingFrame)
 	local panel = Instance.new("ScrollingFrame")
-	panel.Position = UDim2.new(0, 8, 0, 150)
-	panel.Size = UDim2.new(0, 230, 1, -158)
+	panel.Position = UDim2.new(0, 8, 0, 188)
+	panel.Size = UDim2.new(0, 230, 1, -196)
 	panel.BackgroundTransparency = 1
 	panel.BorderSizePixel = 0
 	panel.ScrollBarThickness = 4
@@ -30,7 +30,7 @@ local function build(gui: ScreenGui): (TextLabel, TextLabel, TextLabel, Scrollin
 	local toggle = Ui.button(gui, UDim2.fromOffset(60, 36), Locale.get("hud.tests"), function()
 		panel.Visible = not panel.Visible
 	end)
-	toggle.Position = UDim2.new(0, 8, 0, 106)
+	toggle.Position = UDim2.new(0, 8, 0, 146)
 	toggle.BackgroundColor3 = Ui.GREY
 
 	local status = Ui.label(panel, UDim2.new(1, 0, 0, 52), 13)
