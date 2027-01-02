@@ -1,244 +1,176 @@
 --!strict
--- Test panel of the spike: status, tool, size slider and measurements. No game logic.
+-- The display for phones: calories, size, stomach, planet, buttons and one hint. No game logic.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage.Shared
 local Balance = require(Shared.Config.Balance)
+local Economy = require(Shared.Core.Economy)
+local Format = require(Shared.Core.Format)
+local Growth = require(Shared.Core.Growth)
 local Locale = require(Shared.Locale)
 local Net = require(Shared.Net)
 local Tools = require(Shared.Config.Tools)
+local Tutorial = require(Shared.Core.Tutorial)
+local Types = require(Shared.Types)
+local Upgrades = require(Shared.Config.Upgrades)
 local Camera = require(script.Parent.Camera)
+local Shop = require(script.Parent.Shop)
+local State = require(script.Parent.State)
+local Ui = require(script.Parent.Ui)
 
-local PINK = Color3.fromRGB(232, 74, 128)
-local DARK = Color3.fromRGB(52, 28, 44)
-local WHITE = Color3.new(1, 1, 1)
-local BUTTON_HEIGHT = 44 -- comfortable touch target
-local TEST_NAMES = { "reload", "volume", "biteTime", "sixPlayers", "worstLoad", "biteParts", "reset" }
 local HINT_SECONDS = 1.5
+local PULSE_SPEED = 6
+local MARK = Locale.get("number.decimal")
 
 local Hud = {}
 
-local function label(parent: Instance, size: UDim2, order: number): TextLabel
-	local item = Instance.new("TextLabel")
-	item.Size = size
-	item.LayoutOrder = order
-	item.BackgroundColor3 = DARK
-	item.BackgroundTransparency = 0.25
-	item.TextColor3 = WHITE
-	item.Font = Enum.Font.GothamMedium
-	item.TextSize = 14
-	item.TextWrapped = true
-	item.Parent = parent
-	Instance.new("UICorner").Parent = item
-	return item
+local function row(parent: Instance, order: number, height: number): Frame
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(1, 0, 0, height)
+	frame.BackgroundTransparency = 1
+	frame.LayoutOrder = order
+	frame.Parent = parent
+	Ui.list(frame, Enum.FillDirection.Horizontal, 6)
+	return frame
 end
 
-local function button(parent: Instance, text: string, order: number, onPress: () -> ()): TextButton
-	local item = Instance.new("TextButton")
-	item.Size = UDim2.new(1, 0, 0, BUTTON_HEIGHT)
-	item.LayoutOrder = order
-	item.BackgroundColor3 = PINK
-	item.TextColor3 = WHITE
-	item.Font = Enum.Font.GothamBold
-	item.TextSize = 15
-	item.TextWrapped = true
-	item.Text = text
-	item.Parent = parent
-	Instance.new("UICorner").Parent = item
-	item.Activated:Connect(onPress)
-	return item
-end
-
-local function addSlider(parent: Instance, order: number)
-	local minScale, maxScale = Balance.Growth.MIN_SCALE, Balance.Growth.MAX_SCALE
-	local track = label(parent, UDim2.new(1, 0, 0, BUTTON_HEIGHT), order)
-	track.Active = true
-	track.Text = Locale.get("hud.scale", minScale)
-	track.ZIndex = 2
-	local fill = Instance.new("Frame")
-	fill.BackgroundColor3 = PINK
-	fill.BackgroundTransparency = 0.3
-	fill.Size = UDim2.fromScale(0, 1)
-	fill.Parent = track
-	Instance.new("UICorner").Parent = fill
-
-	local dragging: InputObject? = nil
-	local function update(input: InputObject)
-		local share = math.clamp((input.Position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1)
-		local scale = minScale + share * (maxScale - minScale)
-		fill.Size = UDim2.fromScale(share, 1)
-		track.Text = Locale.get("hud.scale", scale)
-		return scale
+local function tutorialInput(state: Types.State): Tutorial.Input
+	local upgrades, cheapest = 0, nil :: number?
+	for id, level in state.upgrades :: any do
+		upgrades += level
+		local price = Economy.upgradePrice((Upgrades :: any)[id], level)
+		if price and (not cheapest or price < cheapest) then
+			cheapest = price
+		end
 	end
-	track.InputBegan:Connect(function(input)
-		if
-			input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.Touch
-		then
-			dragging = input
-			update(input)
-		end
-	end)
-	UserInputService.InputChanged:Connect(function(input)
-		if dragging and (input == dragging or input.UserInputType == Enum.UserInputType.MouseMovement) then
-			update(input)
-		end
-	end)
-	-- Only the final value is sent, the server grows the character in steps.
-	UserInputService.InputEnded:Connect(function(input)
-		if dragging and (input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1) then
-			dragging = nil
-			Net.get("SetScale"):FireServer(update(input))
-		end
-	end)
+	local nextTool: Tools.Tool? = Economy.tool(Tools, state.planet, state.tool + 1)
+	return {
+		lifetimeCalories = state.lifetimeCalories,
+		calories = state.calories,
+		tool = state.tool,
+		stomachShare = state.stomachVoxels / state.stomachCapacity,
+		full = state.stomachFull,
+		atStation = state.atStation,
+		upgrades = upgrades,
+		upgradePrice = cheapest,
+		toolPrice = if nextTool then nextTool.price else nil,
+	}
 end
 
-function Hud.start()
+function Hud.start(): ScreenGui
 	local gui = Instance.new("ScreenGui")
-	gui.Name = "SpikeHud"
+	gui.Name = "Hud"
 	gui.ResetOnSpawn = false
 
-	local status = label(gui, UDim2.fromOffset(330, 42), 0)
-	status.Position = UDim2.new(0.5, 0, 0, 4)
-	status.AnchorPoint = Vector2.new(0.5, 0)
-	status.Text = ""
+	-- Everything sits at the top: the lower corners belong to the thumbstick and the jump button.
+	local top = Instance.new("Frame")
+	top.AnchorPoint = Vector2.new(0.5, 0)
+	top.Position = UDim2.new(0.5, 0, 0, 4)
+	top.Size = UDim2.new(1, -16, 0, 96)
+	top.BackgroundTransparency = 1
+	top.Parent = gui
+	local width = Instance.new("UISizeConstraint")
+	width.MaxSize = Vector2.new(560, 96)
+	width.Parent = top
+	Ui.list(top, Enum.FillDirection.Vertical, 4)
 
-	local hint = label(gui, UDim2.fromOffset(260, 36), 0)
-	hint.Position = UDim2.new(0.5, 0, 0, 104) -- right below the button row
+	local numbers = row(top, 1, 22)
+	local calories = Ui.label(numbers, UDim2.new(0.5, -3, 1, 0), 16)
+	local size = Ui.label(numbers, UDim2.new(0.5, -3, 1, 0), 16)
+	local bars = row(top, 2, 22)
+	local _, setStomach = Ui.bar(bars, UDim2.new(0.5, -3, 1, 0), Ui.PINK, 14)
+	local _, setPlanet = Ui.bar(bars, UDim2.new(0.5, -3, 1, 0), Ui.GREEN, 14)
+
+	local buttons = row(top, 3, Ui.BUTTON_HEIGHT)
+	local third = UDim2.new(1 / 3, -4, 1, 0)
+	local pulsing: { [string]: TextButton } = {
+		shop = Ui.button(buttons, third, Locale.get("hud.shop"), Shop.toggle),
+		up = Ui.button(buttons, third, Locale.get("hud.up"), function()
+			Net.get("GoUp"):FireServer()
+		end),
+	}
+	Ui.button(buttons, third, Locale.get("hud.view"), Camera.toggle)
+
+	local hint = Ui.label(gui, UDim2.new(1, -16, 0, 34), 16)
 	hint.AnchorPoint = Vector2.new(0.5, 0)
-	hint.ZIndex = 3
+	hint.Position = UDim2.new(0.5, 0, 0, 106)
 	hint.Visible = false
+	local hintWidth = Instance.new("UISizeConstraint")
+	hintWidth.MaxSize = Vector2.new(440, 34)
+	hintWidth.Parent = hint
 
-	local panel = Instance.new("ScrollingFrame")
-	panel.Position = UDim2.new(0, 8, 0, 104)
-	panel.Size = UDim2.new(0, 230, 1, -112)
-	panel.BackgroundTransparency = 1
-	panel.BorderSizePixel = 0
-	panel.ScrollBarThickness = 4
-	panel.CanvasSize = UDim2.new()
-	panel.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	panel.Visible = false
-	panel.Parent = gui
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 6)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = panel
-
-	local quick = Instance.new("Frame")
-	-- One row at the top: the lower corners belong to the thumbstick and the jump button.
-	quick.AnchorPoint = Vector2.new(0.5, 0)
-	quick.Position = UDim2.new(0.5, 0, 0, 52)
-	quick.Size = UDim2.new(1, -16, 0, BUTTON_HEIGHT)
-	quick.BackgroundTransparency = 1
-	quick.Parent = gui
-	local quickWidth = Instance.new("UISizeConstraint")
-	quickWidth.MaxSize = Vector2.new(700, BUTTON_HEIGHT)
-	quickWidth.Parent = quick
-	local quickLayout = layout:Clone()
-	quickLayout.FillDirection = Enum.FillDirection.Horizontal
-	quickLayout.Parent = quick
-
-	local tool = 1
-	local toolButton: TextButton
-	toolButton = button(quick, Locale.get("hud.tool", Locale.get("tool." .. Tools[1].id)), 1, function()
-		tool = tool % #Tools + 1
-		toolButton.Text = Locale.get("hud.tool", Locale.get("tool." .. Tools[tool].id))
-		Net.get("SelectTool"):FireServer(tool)
-	end)
-	button(quick, Locale.get("hud.up"), 2, function()
-		Net.get("GoUp"):FireServer()
-	end)
-	button(quick, Locale.get("hud.view"), 3, Camera.toggle)
-	button(quick, Locale.get("hud.menu"), 4, function()
-		panel.Visible = not panel.Visible
-	end)
-	for _, item in quick:GetChildren() do
-		if item:IsA("TextButton") then
-			item.Size = UDim2.new(0.25, -5, 1, 0)
-			-- Long tool names have to fit on a phone held upright.
-			item.TextScaled = true
-			local textSize = Instance.new("UITextSizeConstraint")
-			textSize.MaxTextSize = 15
-			textSize.Parent = item
-		end
+	local lasting: string? = nil -- tutorial or rain, shown while nothing more urgent happens
+	local pulse: string? = nil
+	local hintUntil = 0
+	local function showLasting()
+		hint.Visible = lasting ~= nil
+		hint.Text = lasting or ""
 	end
-
-	addSlider(panel, 1)
-	for index, name in TEST_NAMES do
-		button(panel, Locale.get("test." .. name), index + 1, function()
-			Net.get("RunTest"):FireServer(name)
+	local function flash(text: string)
+		hint.Text = text
+		hint.Visible = true
+		hintUntil = os.clock() + HINT_SECONDS
+		task.delay(HINT_SECONDS, function()
+			if os.clock() >= hintUntil then
+				showLasting()
+			end
 		end)
 	end
-	local storage = label(panel, UDim2.new(1, 0, 0, 36), 20)
-	storage.Text = ""
-	local results = label(panel, UDim2.new(1, 0, 0, 0), 21)
-	results.AutomaticSize = Enum.AutomaticSize.Y
-	results.TextXAlignment = Enum.TextXAlignment.Left
-	results.Text = ""
 
-	-- Frame rate: average of the last status interval and the lowest one inside the window.
-	local frames, since = 0, os.clock()
-	local history: { { at: number, rate: number } } = {}
-	RunService.RenderStepped:Connect(function()
-		frames += 1
-	end)
+	State.onChange(function(state)
+		calories.Text = Locale.get("hud.calories", Format.number(state.calories, MARK))
+		size.Text =
+			Locale.get("hud.size", Format.size(Growth.displayMetres(state.lifetimeCalories, Balance.Growth), MARK))
+		local share = state.stomachVoxels / state.stomachCapacity
+		setStomach(
+			share,
+			if state.stomachFull then Locale.get("hud.stomachFull") else Locale.get("hud.stomach", share * 100 // 1)
+		)
+		local percent = string.gsub(string.format("%.1f", math.floor(state.eatenShare * 1000) / 10), "%.", MARK)
+		setPlanet(state.eatenShare / Balance.Planet.DONE_SHARE, Locale.get("hud.planet", percent))
 
-	local hintUntil = 0
-	Net.get("Report").OnClientEvent:Connect(function(kind: string, values: { any })
-		if kind == "status" then
-			local now = os.clock()
-			local rate = frames / (now - since)
-			frames, since = 0, now
-			table.insert(history, { at = now, rate = rate })
-			while now - history[1].at > Balance.Spike.FPS_WINDOW_SECONDS do
-				table.remove(history, 1)
-			end
-			local lowest = rate
-			for _, entry in history do
-				lowest = math.min(lowest, entry.rate)
-			end
-			status.Text = Locale.get(
-				"hud.status",
-				math.round(rate),
-				math.round(lowest),
-				values[1],
-				values[2],
-				values[3],
-				values[4]
-			)
-		elseif kind == "blocked" or kind == "tooFar" then
-			hint.Text = Locale.get("hud." .. kind)
-			hint.Visible = true
-			hintUntil = os.clock() + HINT_SECONDS
-			task.delay(HINT_SECONDS, function()
-				if os.clock() >= hintUntil then
-					hint.Visible = false
-				end
-			end)
-		elseif kind == "storage" then
-			storage.Text = Locale.get(if values[1] then "hud.storage.Access" else "hud.storage.mock")
-		elseif kind == "loadFailed" then
-			hint.Text = Locale.get("hud.loadFailed")
-			hint.Visible = true
+		local key, button = Tutorial.step(tutorialInput(state))
+		if state.rain then
+			lasting = Locale.get("hud.rain")
+		elseif key then
+			lasting = Locale.get(key)
+		elseif state.stomachFull and not state.atStation then
+			lasting, button = Locale.get("tutorial.full"), "up"
+		elseif state.done then
+			lasting = Locale.get("hud.planetDone")
 		else
-			-- Results may carry text keys such as tool names.
-			for index, value in values do
-				if type(value) == "string" then
-					values[index] = Locale.get(value)
-				end
-			end
-			results.Text = Locale.get(kind, table.unpack(values)) .. "\n" .. results.Text
-			if kind ~= "result.loaded" then
-				panel.Visible = true
-			end
+			lasting = nil
+		end
+		pulse = button
+		if os.clock() >= hintUntil then
+			showLasting()
 		end
 	end)
 
+	RunService.RenderStepped:Connect(function()
+		local glow = (math.sin(os.clock() * PULSE_SPEED) + 1) / 2
+		for name, button in pulsing do
+			button.BackgroundColor3 = if name == pulse then Ui.PINK:Lerp(Ui.YELLOW, glow) else Ui.PINK
+		end
+	end)
+
+	Net.get("Report").OnClientEvent:Connect(function(kind: string, values: { any })
+		if kind == "blocked" or kind == "tooFar" or kind == "stomachFull" or kind == "loadFailed" then
+			flash(Locale.get("hud." .. kind))
+			if kind == "loadFailed" then
+				hintUntil = math.huge -- stays, nothing else can happen
+			end
+		elseif kind == "bought" then
+			flash(Locale.get("hud.bought", Locale.get(values[1])))
+		end
+	end)
+
+	Shop.start(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	return gui
 end
 
 return Hud

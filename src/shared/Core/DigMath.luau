@@ -179,8 +179,16 @@ end
 local KIND: { [Shape]: number } = { ball = 1, cylinder = 2, block = 3 }
 
 -- Removes the bite from `levels`. Voxels of a layer above maxLayer are left untouched.
--- layerByY[y + 1] is the layer index of voxel row y.
-function DigMath.apply(levels: buffer, grid: Grid, bite: Bite, layerByY: { number }, maxLayer: number): Result
+-- layerByY[y + 1] is the layer index of voxel row y. At most maxUnits are removed, starting at the top.
+function DigMath.apply(
+	levels: buffer,
+	grid: Grid,
+	bite: Bite,
+	layerByY: { number },
+	maxLayer: number,
+	maxUnits: number?
+): Result
+	local budget = maxUnits or math.huge
 	local size = grid.voxelSize
 	local kind = KIND[bite.shape]
 	local a, b, c = bite.halfRight, bite.halfUp, bite.halfForward
@@ -215,7 +223,7 @@ function DigMath.apply(levels: buffer, grid: Grid, bite: Bite, layerByY: { numbe
 	local removedByLayer: { number } = {}
 	local blocked, changed = false, false
 
-	for y = minY, maxY do
+	for y = maxY, minY, -1 do
 		local layer = layerByY[y + 1]
 		local removedInRow = 0
 		local tooHard = layer > maxLayer
@@ -308,10 +316,14 @@ function DigMath.apply(levels: buffer, grid: Grid, bite: Bite, layerByY: { numbe
 				if remaining < units then
 					if tooHard then
 						blocked = true
-					else
+					elseif budget >= 1 then
+						if units - remaining > budget then
+							remaining = math.max(2, math.ceil(units - budget))
+						end
+						budget -= units - remaining
 						buffer.writeu8(levels, index, if remaining == 0 then 0 else remaining - 1)
 						removedInRow += units - remaining
-						changed = true
+						changed = changed or remaining < units
 					end
 				end
 			end

@@ -9,6 +9,9 @@ export type Settings = {
 	SCALE_PER_DECADE: number,
 	SCALE_CALORIES: number,
 	BITE_SPEED_BONUS: number,
+	DISPLAY_START: number,
+	DISPLAY_CALORIES: number,
+	DISPLAY_EXPONENT: number,
 	MAX_STEP_FACTOR: number,
 	WALK_SPEED: number,
 	WALK_SPEED_EXPONENT: number,
@@ -25,6 +28,11 @@ export type Stats = { walkSpeed: number, jumpHeight: number, reach: number, came
 function Growth.scale(lifetimeCalories: number, settings: Settings): number
 	local grown = settings.SCALE_PER_DECADE * math.log10(1 + lifetimeCalories / settings.SCALE_CALORIES)
 	return math.clamp(settings.MIN_SCALE + grown, settings.MIN_SCALE, settings.MAX_SCALE)
+end
+
+-- Size shown to the player in metres. Only a number, the character follows Growth.scale.
+function Growth.displayMetres(lifetimeCalories: number, settings: Settings): number
+	return settings.DISPLAY_START * (1 + lifetimeCalories / settings.DISPLAY_CALORIES) ^ settings.DISPLAY_EXPONENT
 end
 
 -- Time between two bites. Larger characters bite faster, the bite itself keeps its volume.

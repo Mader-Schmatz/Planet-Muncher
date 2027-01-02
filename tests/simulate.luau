@@ -1,7 +1,7 @@
 --!native
 --!optimize 2
 -- Economy simulation: a bot really digs a whole planet with DigMath and buys everything from Config.
--- Run with: lune run tests/simulate [seeds] [slow|normal|fast] [guests]
+-- Run with: lune run tests/simulate [seeds or from-to] [slow|normal|fast] [guests] [quiet]
 local process = require("@lune/process")
 
 local Balance = require("../src/shared/Config/Balance")
@@ -153,6 +153,21 @@ local function simulate(seed, focus, guests)
 		lifetime += gained
 	end
 
+	-- The crumb rain must never be needed in a normal game.
+	local rescues = 0
+	local function needsRain()
+		local nextTool = Economy.tool(Tools, "cakeEarth", tier + 1)
+		if not nextTool then
+			return false
+		end
+		local possible = calories + stomachCalories
+		for layer = 1, Tools[tier].maxLayer do
+			local content = Layers[layer].thickness * GRID.sizeX * GRID.sizeZ * (if guests then 1 - GUEST_SHARE else 1)
+			possible += (content - eatenByLayer[layer]) * Layers[layer].calories
+		end
+		return possible < nextTool.price
+	end
+
 	local empty = 0
 	while eaten < TOTAL * DONE_SHARE and seconds < MAX_SECONDS do
 		local tool = Tools[tier]
@@ -169,6 +184,9 @@ local function simulate(seed, focus, guests)
 			stomachVolume, stomachCalories = 0, 0
 			log.trips[tier] += 1
 			shop()
+			if needsRain() then
+				rescues += 1
+			end
 			movePatch(Tools[tier], radius)
 			seconds += (16 + patchZ * GRID.voxelSize) / stats.walkSpeed
 			continue
@@ -205,7 +223,7 @@ local function simulate(seed, focus, guests)
 			dy,
 			dz
 		)
-		local result = DigMath.apply(levels, GRID, bite, layerByY, tool.maxLayer)
+		local result = DigMath.apply(levels, GRID, bite, layerByY, tool.maxLayer, (capacity - stomachVolume) * 256)
 		local interval = Growth.biteSeconds(tool.cooldown, scale, Balance.Growth) / focus
 		seconds += interval
 		log.bites[tier] += 1
@@ -226,66 +244,71 @@ local function simulate(seed, focus, guests)
 		end
 		eaten += volume
 		log.volume[tier] += volume
-		-- What does not fit is lost here. The game limits the bite instead, so this errs on the slow side.
-		local fits = if volume > 0 then math.min(1, (capacity - stomachVolume) / volume) else 0
-		stomachVolume += volume * fits
-		stomachCalories += gained * fits
+		stomachVolume += volume
+		stomachCalories += gained
 		digest(math.min(stomachVolume, speed * auto * interval))
 		if auto > 0 then
 			shop()
 		end
 	end
+	log.rescues = rescues
 	log.seconds, log.lifetime, log.tier, log.upgrades = seconds, lifetime, tier, upgrades
 	log.eatenByLayer, log.share, log.scale = eatenByLayer, eaten / TOTAL, Growth.scale(lifetime, Balance.Growth)
 	return log
 end
 
-local seeds = tonumber(process.args[1]) or 4
+local first, last = string.match(process.args[1] or "4", "^(%d+)%-(%d+)$")
+first, last = tonumber(first) or 1, tonumber(last) or tonumber(process.args[1]) or 4
 local kind = process.args[2] or "normal"
-local guests = process.args[3] == "guests"
-local failures = 0
-for seed = 1, seeds do
+local guests = table.find(process.args, "guests") ~= nil
+local quiet = table.find(process.args, "quiet") ~= nil
+local failures, count = 0, last - first + 1
+local shortest, longest, sum = math.huge, 0, 0
+local second, secondLongest = 0, 0
+for seed = first, last do
 	local run = simulate(seed, FOCUS[kind], guests)
-	print(
-		string.format(
-			"== %s%s seed %d: %.0f min, eaten %.1f %%, calories %.3g, size %.1f, upgrades %d/%d/%d",
-			kind,
-			if guests then " guests" else "",
-			seed,
-			run.seconds / 60,
-			run.share * 100,
-			run.lifetime,
-			run.scale,
-			run.upgrades.stomach,
-			run.upgrades.digestion,
-			run.upgrades.auto
-		)
-	)
-	for tier = 1, run.tier do
-		local bought = run.tools[tier]
-			or { seconds = 0, lifetime = 0, upgrades = { stomach = 0, digestion = 0, auto = 0 }, eaten = 0 }
+	local minutes = run.seconds / 60
+	shortest, longest, sum = math.min(shortest, minutes), math.max(longest, minutes), sum + minutes
+	local bought = if run.tools[2] then run.tools[2].seconds / 60 else math.huge
+	second, secondLongest = second + bought, math.max(secondLongest, bought)
+	if run.share < DONE_SHARE or run.tier < 5 or run.eatenByLayer[5] == 0 or run.rescues > 0 then
+		failures += 1
+		print("seed " .. seed .. " did not finish the planet without help")
+	end
+	if quiet then
+		continue
+	end
+	print(string.format("== seed %d: %.0f min, calories %.3g, size %.1f", seed, minutes, run.lifetime, run.scale))
+	for tier = 2, run.tier do
+		local tool = run.tools[tier]
 		print(
 			string.format(
-				"  tool %d at %6.1f min, size %4.1f, calories %.3g, eaten %4.1f %%, upgrades %d/%d/%d | %d bites, %.1f voxels/bite, %d trips",
+				"  tool %d at %6.1f min, size %4.1f, eaten %4.1f %%, upgrades %d/%d/%d | %.1f voxels/bite, %d trips",
 				tier,
-				bought.seconds / 60,
-				Growth.scale(bought.lifetime, Balance.Growth),
-				bought.lifetime,
-				bought.eaten / TOTAL * 100,
-				bought.upgrades.stomach,
-				bought.upgrades.digestion,
-				bought.upgrades.auto,
-				run.bites[tier],
+				tool.seconds / 60,
+				Growth.scale(tool.lifetime, Balance.Growth),
+				tool.eaten / TOTAL * 100,
+				tool.upgrades.stomach,
+				tool.upgrades.digestion,
+				tool.upgrades.auto,
 				run.volume[tier] / math.max(1, run.bites[tier]),
 				run.trips[tier]
 			)
 		)
 	end
-	if run.share < DONE_SHARE or run.tier < 5 then
-		failures += 1
-	end
 end
-if failures > 0 then
-	print(failures .. " runs did not finish the planet")
-	process.exit(1)
-end
+print(
+	string.format(
+		"%s%s: %d runs, %d failed, planet %.0f min (%.0f to %.0f), second tool %.1f min (longest %.1f)",
+		kind,
+		if guests then " with guests" else "",
+		count,
+		failures,
+		sum / count,
+		shortest,
+		longest,
+		second / count,
+		secondLongest
+	)
+)
+process.exit(if failures > 0 then 1 else 0)

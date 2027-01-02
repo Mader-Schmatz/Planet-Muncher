@@ -9,10 +9,12 @@ local Net = {}
 local FOLDER_NAME = "Remotes"
 local NAMES = {
 	"Dig", -- client: target Vector3
-	"SelectTool", -- client: tool index
-	"SetScale", -- client: wanted scale
 	"GoUp", -- client
-	"RunTest", -- client: test name
+	"BuyTool", -- client: the next tier
+	"BuyUpgrade", -- client: upgrade id
+	"RunTest", -- client: test name, only for developers
+	"State", -- server: Types.State
+	"Bite", -- server: position Vector3, calories, layer index
 	"Report", -- server: kind string, values table
 }
 

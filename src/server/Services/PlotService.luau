@@ -9,6 +9,7 @@ local Balance = require(Shared.Config.Balance)
 local Base64 = require(Shared.Core.Base64)
 local ChunkMask = require(Shared.Core.ChunkMask)
 local DigMath = require(Shared.Core.DigMath)
+local Layers = require(Shared.Config.Layers)
 local CakeTerrain = require(script.Parent.CakeTerrain)
 
 local Config = Balance.Plot
@@ -18,9 +19,11 @@ export type Plot = {
 	origin: Vector3,
 	levels: buffer,
 	eatenUnits: number,
+	eatenByLayer: { number },
 	busy: boolean, -- terrain is being rebuilt or tested, no digging
 	savedHoles: string?, -- set while `levels` holds test data, so a save never stores it
 	platform: SpawnLocation,
+	station: BasePart,
 	owner: Player?,
 }
 
@@ -48,6 +51,23 @@ local function newPart(parent: Instance, className: string, name: string, size: 
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.Parent = parent
 	return part
+end
+
+-- A plate with a glowing rim. Standing on it digests the stomach contents.
+local function buildStation(parent: Instance, top: Vector3): BasePart
+	local diameter = Balance.Stomach.STATION_RADIUS * 2
+	local function disc(name: string, height: number, width: number, color: Color3, material: Enum.Material): BasePart
+		local part = newPart(parent, "Part", name, Vector3.new(height, width, width), top + Vector3.yAxis * height / 2);
+		(part :: Part).Shape = Enum.PartType.Cylinder
+		part.Orientation = Vector3.new(0, 0, 90)
+		part.Color = color
+		part.Material = material
+		return part
+	end
+	disc("StationRim", 0.4, diameter, Color3.fromRGB(255, 214, 92), Enum.Material.Neon)
+	local plate = disc("Station", 0.6, diameter - 4, Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic)
+	plate:AddTag("Station") -- clients add the localized sign
+	return plate
 end
 
 local function build(slot: number): Plot
@@ -97,6 +117,8 @@ local function build(slot: number): Plot
 	platform.Color = Color3.fromRGB(255, 170, 200)
 	platform.Neutral = true
 	platform.Duration = 0
+	local station =
+		buildStation(folder, Vector3.new(centre.X, origin.Y + SIZE.Y, origin.Z - Balance.Stomach.STATION_DISTANCE))
 	folder.Parent = Workspace
 
 	return {
@@ -104,8 +126,10 @@ local function build(slot: number): Plot
 		origin = origin,
 		levels = DigMath.newLevels(GRID),
 		eatenUnits = 0,
+		eatenByLayer = table.create(#Layers, 0),
 		busy = false,
 		platform = platform,
+		station = station,
 		owner = nil,
 	}
 end
@@ -164,26 +188,30 @@ function PlotService.serialize(plot: Plot): string
 end
 
 -- Only the changed chunks can be eaten. Spread over frames, because going through a whole plot stalls the server. Yields.
-local function countEaten(levels: buffer, chunks: { number }): number
+local function countEaten(levels: buffer, chunks: { number }): (number, { number })
 	local eaten = 0
+	local byLayer = table.create(#Layers, 0)
 	local last = ChunkMask.CHUNK - 1
 	local started = os.clock()
 	for _, chunk in chunks do
 		local x0, y0, z0 = ChunkMask.chunkOrigin(GRID, chunk)
-		for x = x0, x0 + last do
-			for y = y0, y0 + last do
-				for z = z0, z0 + last do
+		for y = y0, y0 + last do
+			local row = 0
+			for z = z0, z0 + last do
+				for x = x0, x0 + last do
 					local level = buffer.readu8(levels, DigMath.index(GRID, x, y, z))
-					eaten += DigMath.UNITS_PER_VOXEL - DigMath.levelToUnits(level)
+					row += DigMath.UNITS_PER_VOXEL - DigMath.levelToUnits(level)
 				end
 			end
+			byLayer[CakeTerrain.layerByY[y + 1]] += row
+			eaten += row
 		end
 		if os.clock() - started > Config.LOAD_BUDGET_SECONDS then
 			task.wait()
 			started = os.clock()
 		end
 	end
-	return eaten
+	return eaten, byLayer
 end
 
 -- Replaces the cake by a saved state, or by a full cake for "". Yields. Returns the number of changed chunks.
@@ -195,7 +223,7 @@ function PlotService.restore(plot: Plot, saved: string): number
 		levels, chunks = ChunkMask.decode(Base64.decode(saved), GRID)
 	end
 	plot.levels = levels
-	plot.eatenUnits = countEaten(levels, chunks)
+	plot.eatenUnits, plot.eatenByLayer = countEaten(levels, chunks)
 	CakeTerrain.load(plot.origin, GRID, levels, chunks)
 	return #chunks
 end
@@ -224,18 +252,36 @@ function PlotService.eatenShare(plot: Plot): number
 	return plot.eatenUnits / (DigMath.voxelCount(GRID) * DigMath.UNITS_PER_VOXEL)
 end
 
+-- Cake left per layer in 1/256 voxels.
+function PlotService.remainingUnits(plot: Plot): { number }
+	local remaining = {}
+	for layer, eaten in plot.eatenByLayer do
+		remaining[layer] = Layers[layer].thickness * GRID.sizeX * GRID.sizeZ * DigMath.UNITS_PER_VOXEL - eaten
+	end
+	return remaining
+end
+
+function PlotService.isAtStation(plot: Plot, position: Vector3, scale: number): boolean
+	local station = plot.station.Position
+	local radius = Balance.Stomach.STATION_RADIUS + Balance.Stomach.STATION_RADIUS_PER_SCALE * scale
+	local offset = (position - station) * Vector3.new(1, 0, 1)
+	return offset.Magnitude <= radius and position.Y > station.Y
+end
+
+-- Puts the player on the station, looking at the cake.
 function PlotService.goUp(player: Player)
 	local plot = byPlayer[player]
 	local character = player.Character
-	if not plot or not character then
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = humanoid and humanoid.RootPart
+	if not plot or not character or not humanoid or not root then
 		return
 	end
-	local _, size = character:GetBoundingBox()
-	character:PivotTo(CFrame.new(plot.platform.Position + Vector3.yAxis * (Config.PLATFORM_THICKNESS / 2 + size.Y)))
-	local root = character.PrimaryPart
-	if root then
-		root.AssemblyLinearVelocity = Vector3.zero
-	end
+	local standing = humanoid.HipHeight + root.Size.Y / 2
+	local station = plot.station
+	local position = station.Position + Vector3.yAxis * (station.Size.X / 2 + standing)
+	character:PivotTo(CFrame.lookAlong(position, Vector3.zAxis))
+	root.AssemblyLinearVelocity = Vector3.zero
 end
 
 return PlotService

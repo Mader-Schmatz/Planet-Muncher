@@ -30,4 +30,35 @@ function Economy.upgradePrice(upgrade: Upgrade, level: number): number?
 	return math.floor(price / step + 0.5) * step
 end
 
+-- The tool of a planet and tier, nil past the last tier.
+function Economy.tool<T>(tools: { T }, planetId: string, tier: number): T?
+	for _, tool in tools :: { any } do
+		if tool.planetId == planetId and tool.tier == tier then
+			return tool
+		end
+	end
+	return nil
+end
+
+-- Calories missing for the next tool after eating everything within reach. Above 0 the player would be stuck.
+-- remainingUnits and stomachUnits hold 1/256 voxels per layer.
+function Economy.shortfall(
+	price: number,
+	calories: number,
+	stomachUnits: { number },
+	remainingUnits: { number },
+	caloriesByLayer: { number },
+	maxLayer: number
+): number
+	local possible = calories
+	for layer, value in caloriesByLayer do
+		local units = stomachUnits[layer] or 0
+		if layer <= maxLayer then
+			units += remainingUnits[layer]
+		end
+		possible += units / 256 * value
+	end
+	return math.max(0, price - possible)
+end
+
 return Economy

@@ -156,7 +156,18 @@ Der Verdacht gegen die Tabellen war falsch. Rund 92 % der Zeit braucht `DigMath.
 | Donut-Bohrer | 0,91 ms | 0,31 ms |
 | Größte Abweichung beim Volumen | 0,97 % | 0,97 % |
 
-Die Messung in Studio und auf einem echten Server mit dieser Änderung steht noch aus.
+Danach in Studio gemessen (Stand cc72859, gleiche Last, je 400 Bisse):
+
+| | vorher | nachher |
+|---|---|---|
+| Bagger-Biss im Mittel | rund 7 ms | 0,97 und 1,07 ms |
+| Längster Biss | 14 bis 36 ms | 4,62 und 4,30 ms |
+| 6 Spieler: Server im Mittel | 60,0 Hz | 60,0 Hz |
+| 6 Spieler: längster Frame | 39 bis 73 ms | 19,6 ms |
+| Volumen, größte Abweichung | 0,72 % | 0,72 % |
+| Speichern und neu laden | 0 Voxel anders | 0 Voxel anders |
+
+Die langsamsten Bisse kommen jetzt von `WriteVoxels`, also von Roblox selbst. Die Löcher sind rund, ohne Stufen und ohne schwebende Reste. Auf einem echten Server steht die Messung noch aus.
 
 ## Empfehlung
 

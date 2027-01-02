@@ -1,6 +1,6 @@
 --!strict
 --!native
--- Measurements for phase 0. Removed again once docs/spike-results.md is filled in.
+-- Measurements and shortcuts for developers. Players cannot reach them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -11,12 +11,15 @@ local Balance = require(Shared.Config.Balance)
 local Base64 = require(Shared.Core.Base64)
 local ChunkMask = require(Shared.Core.ChunkMask)
 local DigMath = require(Shared.Core.DigMath)
+local Economy = require(Shared.Core.Economy)
 local Layers = require(Shared.Config.Layers)
 local Net = require(Shared.Net)
 local Tools = require(Shared.Config.Tools)
 local CakeTerrain = require(script.Parent.CakeTerrain)
+local DataService = require(script.Parent.DataService)
 local DigService = require(script.Parent.DigService)
 local PlotService = require(script.Parent.PlotService)
+local StomachService = require(script.Parent.StomachService)
 
 local Config = Balance.Spike
 local GRID = PlotService.GRID
@@ -358,13 +361,31 @@ function tests.worstLoad(player, plot)
 	plot.savedHoles = nil
 end
 
+-- Skips ahead: digests exactly the price of the next tool.
+function tests.grant(player, _plot)
+	local data = DataService.get(player)
+	local tool = data and Economy.tool(Tools, data.planet, data.tool + 1)
+	if data and tool then
+		StomachService.gain(player, data, (tool :: any).price or 0)
+	end
+	report(player, "result.grant")
+end
+
 function tests.reset(player, plot)
 	plot.busy = true
 	PlotService.restore(plot, "")
 	report(player, "result.reset")
 end
 
+-- Studio, and the account that owns the published place.
+function SpikeService.isDeveloper(player: Player): boolean
+	return RunService:IsStudio() or (game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId)
+end
+
 function SpikeService.run(player: Player, name: unknown)
+	if not SpikeService.isDeveloper(player) then
+		return
+	end
 	local test = if type(name) == "string" then tests[name] else nil
 	local plot = PlotService.get(player)
 	if not test or not plot then
@@ -408,7 +429,7 @@ function SpikeService.start(getPlayers: () -> { Player })
 			frames, last = 0, now
 			for _, player in getPlayers() do
 				local plot = PlotService.get(player)
-				if plot then
+				if plot and SpikeService.isDeveloper(player) then
 					local bite = DigService.lastBite(player)
 					Net.get("Report"):FireClient(player, "status", {
 						rate,

@@ -5,7 +5,11 @@ local Base64 = require("../src/shared/Core/Base64")
 local ChunkMask = require("../src/shared/Core/ChunkMask")
 local DigMath = require("../src/shared/Core/DigMath")
 local Economy = require("../src/shared/Core/Economy")
+local Format = require("../src/shared/Core/Format")
 local Growth = require("../src/shared/Core/Growth")
+local Migrations = require("../src/shared/Core/Migrations")
+local Stomach = require("../src/shared/Core/Stomach")
+local Tutorial = require("../src/shared/Core/Tutorial")
 local Balance = require("../src/shared/Config/Balance")
 local Layers = require("../src/shared/Config/Layers")
 local Tools = require("../src/shared/Config/Tools")
@@ -224,6 +228,102 @@ test("Base64: known values", function()
 		assert(Base64.encode(buffer.fromstring(plain)) == coded)
 		assert(buffer.tostring(Base64.decode(coded)) == plain)
 	end
+end)
+
+test("DigMath: a bite never removes more than fits into the stomach", function()
+	for _, tool in Tools do
+		for _, limit in { 1, 40, 255, 256, 700.5, 5000 } do
+			local levels = DigMath.newLevels(SMALL)
+			local before = totalUnits(levels)
+			local bite = biteOf(tool, 64, 64, 64, 0.3, -0.8, 0.5)
+			local result = DigMath.apply(levels, SMALL, bite, flatLayers(SMALL, 1), 1, limit)
+			assert(result.removedUnits <= limit, tool.id)
+			assert(before - totalUnits(levels) == result.removedUnits, tool.id)
+		end
+	end
+	local levels = DigMath.newLevels(SMALL)
+	local result = DigMath.apply(levels, SMALL, biteOf(Tools[5], 64, 64, 64, 0, -1, 0), flatLayers(SMALL, 1), 1, 0)
+	assert(result.removedUnits == 0 and not result.changed)
+end)
+
+test("Stomach: fills, blocks when full and digests everything exactly once", function()
+	local contents = { 0, 0, 0 }
+	local calories = { 1, 3, 8 }
+	assert(Stomach.free(contents, 10, 0.02) == 2560)
+	Stomach.add(contents, { [1] = 1280, [3] = 1270 })
+	assert(Stomach.free(contents, 10, 0.02) == 0, "almost full counts as full")
+	local gained = 0
+	for _ = 1, 40 do
+		gained += Stomach.digest(contents, 0.5, calories)
+	end
+	assert(math.abs(gained - (1280 + 1270 * 8) / 256) < 1e-6, gained)
+	assert(Stomach.units(contents) == 0)
+	assert(Stomach.digest(contents, 5, calories) == 0)
+end)
+
+test("Economy: crumb rain only when the next tool is out of reach", function()
+	local calories = { 1, 3 }
+	assert(Economy.shortfall(100, 50, { 0, 0 }, { 256 * 50, 0 }, calories, 1) == 0)
+	assert(
+		Economy.shortfall(100, 50, { 0, 0 }, { 256 * 40, 256 * 999 }, calories, 1) == 10,
+		"harder layers do not count"
+	)
+	assert(Economy.shortfall(100, 50, { 0, 256 * 2 }, { 256 * 40, 0 }, calories, 1) == 4, "stomach counts")
+end)
+
+test("Migrations: version 1 gets empty progress and keeps its holes", function()
+	local data = { version = 1, holes = "abc" }
+	Migrations.run(data, Balance.Data.VERSION)
+	assert(data.version == 2 and data.holes == "abc" and data.calories == 0 and data.tool == 1)
+	assert(data.lifetimeCalories == 0 and data.upgrades.stomach == 0 and #data.stomach == #Layers)
+	assert(data.planet == "cakeEarth")
+	assert(not pcall(Migrations.run, { version = 99 }, Balance.Data.VERSION), "newer saves must be refused")
+end)
+
+test("Format: numbers and sizes", function()
+	local cases = { [0] = "0", [12.7] = "12", [999] = "999", [1000] = "1K", [1290] = "1,2K", [70000] = "70K" }
+	cases[899999] = "899K"
+	cases[1.25e6] = "1,2M"
+	cases[3e15] = "3000T"
+	for value, text in cases do
+		assert(Format.number(value, ",") == text, Format.number(value, ","))
+	end
+	assert(Format.size(0.05, ".") == "5 cm", Format.size(0.05, "."))
+	assert(Format.size(3.75, ".") == "3.7 m", Format.size(3.75, "."))
+	assert(Format.size(2100, ",") == "2,1 km", Format.size(2100, ","))
+end)
+
+test("Tutorial: leads from the first bite to the second tool", function()
+	local input = {
+		lifetimeCalories = 0,
+		calories = 0,
+		tool = 1,
+		stomachShare = 0,
+		full = false,
+		atStation = true,
+		upgrades = 0,
+		upgradePrice = 80,
+		toolPrice = 400,
+	}
+	local function expect(key, button)
+		local gotKey, gotButton = Tutorial.step(input)
+		assert(gotKey == key and gotButton == button, tostring(gotKey))
+	end
+	expect("tutorial.dig", nil)
+	input.atStation, input.stomachShare = false, 0.3
+	expect("tutorial.eat", nil)
+	input.stomachShare, input.full = 1, true
+	expect("tutorial.full", "up")
+	input.atStation = true
+	expect("tutorial.digest", nil)
+	input.stomachShare, input.full, input.calories, input.lifetimeCalories = 0, false, 150, 150
+	expect("tutorial.buyUpgrade", "shop")
+	input.calories, input.upgrades = 70, 1
+	expect(nil, nil)
+	input.calories = 400
+	expect("tutorial.buyTool", "shop")
+	input.tool = 2
+	expect(nil, nil)
 end)
 
 test("Growth: size is continuous, never falls and stays in its limits", function()

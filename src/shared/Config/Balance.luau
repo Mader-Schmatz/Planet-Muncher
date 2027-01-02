@@ -20,6 +20,7 @@ return {
 	Dig = {
 		PENETRATION = 0.6, -- how far the bite centre moves into the cake, relative to half the bite depth
 		REACH_TOLERANCE = 1.1,
+		COOLDOWN_TOLERANCE = 0.08, -- seconds a request may arrive early, the average rate stays limited
 	},
 	Growth = {
 		MIN_SCALE = 0.6, -- start size, fits into a shaft dug straight down with the teaspoon
@@ -32,13 +33,30 @@ return {
 		WALK_SPEED = 16,
 		WALK_SPEED_EXPONENT = 0.6,
 		JUMP_HEIGHT = 7.2,
+		-- Displayed size in metres, grows without limit
+		DISPLAY_START = 0.05,
+		DISPLAY_CALORIES = 100,
+		DISPLAY_EXPONENT = 0.9,
 		REACH_BASE = 10,
 		REACH_PER_SCALE = 8,
 		CAMERA_MIN = 6,
 		CAMERA_MAX = 24,
 	},
+	Stomach = {
+		TICK_SECONDS = 0.25,
+		MIN_FREE_SHARE = 0.02, -- below this free share the stomach counts as full
+		STATION_RADIUS = 20,
+		STATION_RADIUS_PER_SCALE = 2,
+		STATION_DISTANCE = 40, -- studs between the station and the edge of the cake
+	},
+	Planet = {
+		DONE_SHARE = 0.8, -- eaten share that completes a planet, together with the opened core
+	},
+	Rescue = {
+		SECONDS = 90, -- crumb rain lasts this long at most until the next tool is affordable
+	},
 	Remote = {
-		CONTROL_COOLDOWN = 0.05, -- tool, size and "to the top"
+		CONTROL_COOLDOWN = 0.2, -- buying and "to the top"
 		TEST_COOLDOWN = 1,
 	},
 	Spike = {
@@ -51,7 +69,7 @@ return {
 		FPS_WINDOW_SECONDS = 10,
 	},
 	Data = {
-		STORE_NAME = "Spike_1",
-		VERSION = 1,
+		STORE_NAME = "Player_1", -- phase 0 used "Spike_1"
+		VERSION = 2,
 	},
 }
