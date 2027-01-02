@@ -53,9 +53,9 @@ function Camera.toggle()
 	local nearest = player.CameraMinZoomDistance
 	local wanted = math.max(nearest, player.CameraMaxZoomDistance * ZOOM_SHARE)
 	player.CameraMinZoomDistance = wanted
-	wanted = player.CameraMinZoomDistance -- the engine rounds it
+	local applied = player.CameraMinZoomDistance -- the engine rounds it
 	task.wait(ZOOM_SECONDS)
-	if player.CameraMinZoomDistance == wanted then -- unless the server set a new one meanwhile
+	if player.CameraMinZoomDistance == applied then -- unless the server set a new one meanwhile
 		player.CameraMinZoomDistance = nearest
 	end
 end
