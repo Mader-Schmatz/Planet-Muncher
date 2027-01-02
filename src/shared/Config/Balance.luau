@@ -4,6 +4,7 @@
 return {
 	Plot = {
 		VOXEL_SIZE = 4, -- fixed by the engine
+		SURFACE_OFFSET = 2, -- the engine draws terrain this many studs outside the filled volume (measured)
 		SIZE_X = 128,
 		SIZE_Y = 64,
 		SIZE_Z = 128,
@@ -20,6 +21,7 @@ return {
 		REACH_TOLERANCE = 1.1,
 	},
 	Growth = {
+		MIN_SCALE = 0.6, -- start size, fits into a shaft dug straight down with the teaspoon
 		MAX_SCALE = 16,
 		MAX_STEP_FACTOR = 1.15,
 		STEP_SECONDS = 0.5,
@@ -37,6 +39,7 @@ return {
 	},
 	Spike = {
 		SIX_PLAYER_SECONDS = 20,
+		SETTLE_SECONDS = 3, -- pause after filling plots, so building them is not measured
 		BOT_BITE_SECONDS = 0.25,
 		TIMED_BITES = 60,
 		SCRATCH_SIZE = 32, -- voxels per axis of the test area

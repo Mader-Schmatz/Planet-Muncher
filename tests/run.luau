@@ -124,9 +124,25 @@ test("DigMath: air gives 0", function()
 	local levels = DigMath.newLevels(SMALL)
 	local layers = flatLayers(SMALL, 1)
 	local bite = biteOf(Tools[4], 64, 64, 64, 0.3, -1, 0.2)
+	local first = DigMath.apply(levels, SMALL, bite, layers, 1).removedUnits
+	assert(first > 0)
+	-- Partly eaten voxels at the edge still give their rest, but never more than is left.
+	local total = first
+	for _ = 1, 200 do
+		total += DigMath.apply(levels, SMALL, bite, layers, 1).removedUnits
+	end
+	assert(totalUnits(levels) + total == DigMath.voxelCount(SMALL) * 256)
+	buffer.fill(levels, 0, 0)
+	local air = DigMath.apply(levels, SMALL, bite, layers, 1)
+	assert(air.removedUnits == 0 and not air.changed)
+end)
+
+test("DigMath: small tools never get stuck on one spot", function()
+	local levels = DigMath.newLevels(SMALL)
+	local layers = flatLayers(SMALL, 1)
+	local bite = biteOf(Tools[1], 64.7, 63.9, 65.1, 0.2, -1, 0.1)
+	DigMath.apply(levels, SMALL, bite, layers, 1)
 	assert(DigMath.apply(levels, SMALL, bite, layers, 1).removedUnits > 0)
-	local again = DigMath.apply(levels, SMALL, bite, layers, 1)
-	assert(again.removedUnits == 0 and not again.changed)
 end)
 
 test("DigMath: harder layers stay", function()
@@ -169,13 +185,14 @@ test("ChunkMask: dug plots come back identical, also after several rejoins", fun
 	end
 end)
 
-test("Rejoin: digging the same spot again gives nothing", function()
+test("Rejoin: the next bite gives exactly as much as without a rejoin", function()
 	local levels = DigMath.newLevels(PLOT)
 	local layers = flatLayers(PLOT, 1)
 	local bite = biteOf(Tools[1], 200.3, 251.7, 199.1, 0.2, -1, 0.1)
 	DigMath.apply(levels, PLOT, bite, layers, 1)
 	local restored = ChunkMask.decode(ChunkMask.encode(levels, PLOT), PLOT)
-	assert(DigMath.apply(restored, PLOT, bite, layers, 1).removedUnits == 0)
+	local after = DigMath.apply(restored, PLOT, bite, layers, 1).removedUnits
+	assert(after == DigMath.apply(levels, PLOT, bite, layers, 1).removedUnits)
 end)
 
 test("ChunkMask: worst case fits the DataStore limit", function()
@@ -208,7 +225,7 @@ test("Base64: known values", function()
 end)
 
 test("Growth: steps reach the target and never pass the limits", function()
-	local scale = 1
+	local scale = Balance.Growth.MIN_SCALE
 	for _ = 1, 100 do
 		local nextScale = Growth.step(scale, 99, Balance.Growth)
 		assert(nextScale >= scale and nextScale <= Balance.Growth.MAX_SCALE)
@@ -219,7 +236,7 @@ test("Growth: steps reach the target and never pass the limits", function()
 	for _ = 1, 100 do
 		scale = Growth.step(scale, 0, Balance.Growth)
 	end
-	assert(scale == 1)
+	assert(scale == Balance.Growth.MIN_SCALE)
 end)
 
 test("Config: layers fill the plot, texts exist in both languages", function()

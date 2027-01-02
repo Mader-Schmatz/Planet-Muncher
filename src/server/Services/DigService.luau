@@ -74,12 +74,15 @@ function DigService.dig(player: Player, target: unknown)
 	local direction = offset.Unit
 	local reach = Growth.stats(GrowthService.scale(player), Balance.Growth).reach * Balance.Dig.REACH_TOLERANCE
 	local hit = Workspace:Raycast(root.Position, direction * reach, rayParams)
+	lastDig[player] = now
 	if not hit then
+		Net.get("Report"):FireClient(player, "tooFar", {})
 		return
 	end
-	lastDig[player] = now
 
-	local position = hit.Position + direction * tool.half[3] * Balance.Dig.PENETRATION - plot.origin
+	-- The ray hits the drawn surface, the cake itself starts a little deeper.
+	local surface = hit.Position - hit.Normal * Balance.Plot.SURFACE_OFFSET
+	local position = surface + direction * tool.half[3] * Balance.Dig.PENETRATION - plot.origin
 	local started = os.clock()
 	local result = PlotService.bite(plot, DigService.newBite(tool, position, direction), tool.maxLayer)
 	lastBite[player] = {

@@ -57,6 +57,8 @@ local UNITS = 256
 -- Samples per axis in voxels cut by the surface. Small bites need more, large ones have more such voxels.
 local SAMPLES_SMALL = 8
 local SAMPLES_LARGE = 4
+-- A voxel that was already bitten and drops below this many units is eaten completely.
+local CRUMB_UNITS = 26
 local SMALL_VOXELS = 1.5 -- a bite counts as small if its thinnest half extent is below this many voxels
 
 function DigMath.index(grid: Grid, x: number, y: number, z: number): number
@@ -235,8 +237,10 @@ function DigMath.apply(levels: buffer, grid: Grid, bite: Bite, layerByY: { numbe
 				end
 
 				local units = level + 1
-				local remaining = math.floor((1 - covered) * UNITS + 0.5)
-				if remaining < 2 then
+				-- A bite takes its share of what is left. Otherwise a second bite on the same spot would remove
+				-- nothing, while the engine still draws the thin rest as solid ground.
+				local remaining = math.floor((1 - covered) * units + 0.5)
+				if remaining < 2 or (covered > 0 and units < UNITS and remaining < CRUMB_UNITS) then
 					remaining = 0 -- 1/256 has no level of its own
 				end
 				if remaining < units then

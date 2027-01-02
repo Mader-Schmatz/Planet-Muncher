@@ -163,12 +163,24 @@ function PlotService.serialize(plot: Plot): string
 	return plot.savedHoles or Base64.encode(ChunkMask.encode(plot.levels, GRID))
 end
 
-local function countEaten(levels: buffer): number
+-- Only the changed chunks can be eaten. Spread over frames, because going through a whole plot stalls the server. Yields.
+local function countEaten(levels: buffer, chunks: { number }): number
 	local eaten = 0
-	for index = 0, buffer.len(levels) - 1 do
-		local level = buffer.readu8(levels, index)
-		if level ~= DigMath.FULL_LEVEL then
-			eaten += DigMath.UNITS_PER_VOXEL - DigMath.levelToUnits(level)
+	local last = ChunkMask.CHUNK - 1
+	local started = os.clock()
+	for _, chunk in chunks do
+		local x0, y0, z0 = ChunkMask.chunkOrigin(GRID, chunk)
+		for x = x0, x0 + last do
+			for y = y0, y0 + last do
+				for z = z0, z0 + last do
+					local level = buffer.readu8(levels, DigMath.index(GRID, x, y, z))
+					eaten += DigMath.UNITS_PER_VOXEL - DigMath.levelToUnits(level)
+				end
+			end
+		end
+		if os.clock() - started > Config.LOAD_BUDGET_SECONDS then
+			task.wait()
+			started = os.clock()
 		end
 	end
 	return eaten
@@ -183,7 +195,7 @@ function PlotService.restore(plot: Plot, saved: string): number
 		levels, chunks = ChunkMask.decode(Base64.decode(saved), GRID)
 	end
 	plot.levels = levels
-	plot.eatenUnits = countEaten(levels)
+	plot.eatenUnits = countEaten(levels, chunks)
 	CakeTerrain.load(plot.origin, GRID, levels, chunks)
 	return #chunks
 end

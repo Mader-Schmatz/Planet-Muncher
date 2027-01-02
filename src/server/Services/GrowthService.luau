@@ -55,12 +55,12 @@ local function applyScale(player: Player, scale: number)
 end
 
 function GrowthService.scale(player: Player): number
-	return current[player] or 1
+	return current[player] or Config.MIN_SCALE
 end
 
 function GrowthService.setTarget(player: Player, scale: unknown)
 	if Net.isNumber(scale) then
-		target[player] = math.clamp(scale :: number, 1, Config.MAX_SCALE)
+		target[player] = math.clamp(scale :: number, Config.MIN_SCALE, Config.MAX_SCALE)
 	end
 end
 

@@ -15,13 +15,15 @@ Trage die Werte in [spike-results.md](spike-results.md) ein. Alle Testergebnisse
 5. **Bisszeit messen** drücken. Erwartet: Mittel unter 5 ms.
 6. **6 Spieler graben** drücken und 20 Sekunden selbst mitgraben. Erwartet: etwa 60 Hz.
 7. **Schlimmsten Stand laden** drücken. Erwartet: unter 5 s. Danach sind deine eigenen Löcher wieder da.
-8. **Größe:** Regler auf 1, 4, 8 und 16. Jeweils laufen, springen und graben. Fliegt die Figur weg oder sinkt sie ein?
+8. **Größe:** Regler auf 0,6, 1, 4, 8 und 16. Jeweils laufen, springen und graben. Fliegt die Figur weg oder sinkt sie ein?
 9. **Wachsen beim Laufen:** Vorwärtstaste halten und den Regler auf 16 ziehen. Gibt es Sprünge in der Geschwindigkeit?
+10. **Ansicht:** Mit V oder „Ansicht wechseln“ in die Ego-Perspektive und zurück. In beiden Ansichten einen Tunnel graben. Was fühlt sich besser an?
 
 Bei jedem Werkzeug gilt schon die Schichtgrenze: Der Teelöffel schafft nur Sahne, der Bagger alles.
 
 ## Auf dem Handy
 1. Erlebnis veröffentlichen, aber auf **Privat** lassen. In der Roblox-App mit demselben Account öffnen.
-2. Zwei Minuten graben, Kamera drehen, Größe 1 und 16. FPS und niedrigsten Wert oben ablesen.
+2. Zwei Minuten graben, Kamera drehen, Größe 0,6 und 16. FPS und niedrigsten Wert oben ablesen.
 3. „6 Spieler graben“ und „Bisszeit messen“ hier wiederholen. Erst das misst einen echten Roblox-Server.
-4. App schließen, neu öffnen: Sind die Löcher gleich?
+4. Auch hier beide Ansichten vergleichen.
+5. App schließen, neu öffnen: Sind die Löcher gleich?

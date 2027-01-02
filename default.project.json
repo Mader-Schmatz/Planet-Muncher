@@ -18,7 +18,7 @@
       "$properties": { "StreamingEnabled": true, "FallenPartsDestroyHeight": -500 }
     },
     "Lighting": {
-      "$properties": { "ClockTime": 13, "Brightness": 2.5 }
+      "$properties": { "ClockTime": 15, "Brightness": 1.5 }
     }
   }
 }

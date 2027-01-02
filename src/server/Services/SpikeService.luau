@@ -50,7 +50,8 @@ end
 local function scratchVolume(): number
 	local _, occupancies = terrain:ReadVoxels(scratchRegion(), VOXEL)
 	local sum = 0
-	for _, plane in occupancies :: any do
+	-- ipairs skips the extra Size field of the result.
+	for _, plane in ipairs(occupancies :: any) do
 		for _, row in plane do
 			for _, occupancy in row do
 				sum += occupancy
@@ -163,6 +164,7 @@ function tests.sixPlayers(player, _plot)
 		end
 	end
 
+	task.wait(Config.SETTLE_SECONDS)
 	local random = Random.new(2)
 	local nextBite: { number } = {}
 	for index in plots do
