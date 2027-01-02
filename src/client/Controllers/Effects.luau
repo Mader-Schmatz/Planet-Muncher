@@ -20,11 +20,11 @@ local Ui = require(script.Parent.Ui)
 
 local NUMBER_SECONDS = 0.8
 local CRUMBS_PER_BITE = 6
-local CRUMB_SIZE = 0.5
+local CRUMB_SIZE = 0.8
 local CRUMB_SPEED = 22
 local CRUMB_SECONDS = 0.7
-local CRUMB_SHADE = 0.78
-local RAIN_RATE = 20 -- crumbs per second
+local CRUMB_SHADE = 0.6
+local RAIN_RATE = 60 -- crumbs per second
 local RAIN_RADIUS = 14
 local RAIN_SECONDS = 1.5
 local MARK = Locale.get("number.decimal")

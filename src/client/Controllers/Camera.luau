@@ -14,6 +14,8 @@ local TOGGLE_KEY = Enum.KeyCode.V
 
 -- From the station the cake lies towards +Z. Looking slightly down shows the place to dig.
 local CAKE_DIRECTION = Vector3.new(0, -0.45, 1).Unit
+local ZOOM_SHARE = 0.8 -- of the largest distance, after leaving the first-person view
+local ZOOM_SECONDS = 0.3
 local SUBJECT_SECONDS = 3 -- how long a new character may take to become the camera subject
 
 local Camera = {}
@@ -42,9 +44,19 @@ end
 
 function Camera.toggle()
 	local player = Players.LocalPlayer
-	player.CameraMode = if player.CameraMode == Enum.CameraMode.LockFirstPerson
-		then Enum.CameraMode.Classic
-		else Enum.CameraMode.LockFirstPerson
+	if player.CameraMode == Enum.CameraMode.Classic then
+		player.CameraMode = Enum.CameraMode.LockFirstPerson
+		return
+	end
+	player.CameraMode = Enum.CameraMode.Classic
+	-- The camera would stay right behind the head. A short-lived minimum moves it back to a useful distance.
+	local nearest = player.CameraMinZoomDistance
+	local wanted = math.max(nearest, player.CameraMaxZoomDistance * ZOOM_SHARE)
+	player.CameraMinZoomDistance = wanted
+	task.wait(ZOOM_SECONDS)
+	if player.CameraMinZoomDistance == wanted then -- unless the server set a new one meanwhile
+		player.CameraMinZoomDistance = nearest
+	end
 end
 
 function Camera.start()

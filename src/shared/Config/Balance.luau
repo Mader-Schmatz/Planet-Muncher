@@ -47,7 +47,7 @@ return {
 		MIN_FREE_SHARE = 0.02, -- below this free share the stomach counts as full
 		STATION_RADIUS = 20,
 		STATION_RADIUS_PER_SCALE = 2,
-		STATION_DISTANCE = 40, -- studs between the station and the edge of the cake
+		STATION_DISTANCE = 24, -- studs between the station and the edge of the cake
 	},
 	Planet = {
 		DONE_SHARE = 0.8, -- eaten share that completes a planet, together with the opened core
