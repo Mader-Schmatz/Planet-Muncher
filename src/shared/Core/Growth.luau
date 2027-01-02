@@ -6,6 +6,9 @@ local Growth = {}
 export type Settings = {
 	MIN_SCALE: number,
 	MAX_SCALE: number,
+	SCALE_PER_DECADE: number,
+	SCALE_CALORIES: number,
+	BITE_SPEED_BONUS: number,
 	MAX_STEP_FACTOR: number,
 	WALK_SPEED: number,
 	WALK_SPEED_EXPONENT: number,
@@ -17,6 +20,18 @@ export type Settings = {
 }
 
 export type Stats = { walkSpeed: number, jumpHeight: number, reach: number, cameraMin: number, cameraMax: number }
+
+-- Size from all calories digested on this planet. Continuous and never falling.
+function Growth.scale(lifetimeCalories: number, settings: Settings): number
+	local grown = settings.SCALE_PER_DECADE * math.log10(1 + lifetimeCalories / settings.SCALE_CALORIES)
+	return math.clamp(settings.MIN_SCALE + grown, settings.MIN_SCALE, settings.MAX_SCALE)
+end
+
+-- Time between two bites. Larger characters bite faster, the bite itself keeps its volume.
+function Growth.biteSeconds(cooldown: number, scale: number, settings: Settings): number
+	local share = (scale - settings.MIN_SCALE) / (settings.MAX_SCALE - settings.MIN_SCALE)
+	return cooldown / (1 + settings.BITE_SPEED_BONUS * math.clamp(share, 0, 1))
+end
 
 -- Moves the scale towards the target by at most one factor step, so no single step is large enough to fling.
 function Growth.step(current: number, target: number, settings: Settings): number

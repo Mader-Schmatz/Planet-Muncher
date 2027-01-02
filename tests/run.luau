@@ -4,10 +4,12 @@ local process = require("@lune/process")
 local Base64 = require("../src/shared/Core/Base64")
 local ChunkMask = require("../src/shared/Core/ChunkMask")
 local DigMath = require("../src/shared/Core/DigMath")
+local Economy = require("../src/shared/Core/Economy")
 local Growth = require("../src/shared/Core/Growth")
 local Balance = require("../src/shared/Config/Balance")
 local Layers = require("../src/shared/Config/Layers")
 local Tools = require("../src/shared/Config/Tools")
+local Upgrades = require("../src/shared/Config/Upgrades")
 local de = require("../src/shared/Locale/de")
 local en = require("../src/shared/Locale/en")
 
@@ -221,6 +223,36 @@ test("Base64: known values", function()
 	for plain, coded in { [""] = "", f = "Zg==", fo = "Zm8=", foo = "Zm9v", foobar = "Zm9vYmFy" } do
 		assert(Base64.encode(buffer.fromstring(plain)) == coded)
 		assert(buffer.tostring(Base64.decode(coded)) == plain)
+	end
+end)
+
+test("Growth: size is continuous, never falls and stays in its limits", function()
+	local last = Growth.scale(0, Balance.Growth)
+	assert(last == Balance.Growth.MIN_SCALE)
+	for exponent = 0, 15, 0.01 do
+		local scale = Growth.scale(10 ^ exponent, Balance.Growth)
+		assert(scale >= last and scale - last < 0.1 and scale <= Balance.Growth.MAX_SCALE)
+		last = scale
+	end
+	assert(last == Balance.Growth.MAX_SCALE)
+end)
+
+test("Economy: every layer holds three times the next tool, even after guests", function()
+	for index = 1, #Layers - 1 do
+		local content = Layers[index].thickness * PLOT.sizeX * PLOT.sizeZ * Layers[index].calories * 0.75
+		assert(content >= 3 * Tools[index + 1].price, Layers[index].id)
+	end
+end)
+
+test("Economy: upgrade values and prices rise and end", function()
+	for id, upgrade in Upgrades do
+		for level = 0, upgrade.levels - 1 do
+			assert(Economy.upgradeValue(upgrade, level + 1) > Economy.upgradeValue(upgrade, level), id)
+			if level > 0 then
+				assert(Economy.upgradePrice(upgrade, level) > Economy.upgradePrice(upgrade, level - 1), id)
+			end
+		end
+		assert(Economy.upgradePrice(upgrade, upgrade.levels) == nil, id)
 	end
 end)
 

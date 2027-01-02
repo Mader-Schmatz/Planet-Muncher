@@ -24,6 +24,9 @@ return {
 	Growth = {
 		MIN_SCALE = 0.6, -- start size, fits into a shaft dug straight down with the teaspoon
 		MAX_SCALE = 16,
+		SCALE_PER_DECADE = 4.7, -- k: size gained each time the calories grow tenfold
+		SCALE_CALORIES = 8000, -- c0: calories at which the growth becomes logarithmic
+		BITE_SPEED_BONUS = 0.25, -- the largest character bites this much faster
 		MAX_STEP_FACTOR = 1.15,
 		STEP_SECONDS = 0.5,
 		WALK_SPEED = 16,
