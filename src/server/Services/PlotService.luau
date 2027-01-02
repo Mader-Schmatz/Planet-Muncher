@@ -229,10 +229,13 @@ function PlotService.restore(plot: Plot, saved: string): number
 end
 
 -- Applies one bite to levels and terrain in one go. Never yields, so bites on the same spot run one after another.
-function PlotService.bite(plot: Plot, bite: DigMath.Bite, maxLayer: number): DigMath.Result
-	local result = DigMath.apply(plot.levels, GRID, bite, CakeTerrain.layerByY, maxLayer)
+function PlotService.bite(plot: Plot, bite: DigMath.Bite, maxLayer: number, maxUnits: number?): DigMath.Result
+	local result = DigMath.apply(plot.levels, GRID, bite, CakeTerrain.layerByY, maxLayer, maxUnits)
 	if result.changed then
 		plot.eatenUnits += result.removedUnits
+		for layer, units in result.removedByLayer do
+			plot.eatenByLayer[layer] += units
+		end
 		CakeTerrain.draw(
 			plot.origin,
 			GRID,

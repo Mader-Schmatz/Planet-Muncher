@@ -236,6 +236,8 @@ Der Nutzer testet nach `docs/spike-checklist.md`. Messwerte kommen in `docs/spik
 Kuchen-Erde mit 5 Schichten, 5 Werkzeuge, Magen und Station, Größe, Upgrades, Speichern inklusive Löcher, HUD für Handy, erste 2 Minuten ohne Textwand erklärt.
 **Vor dem Coden:** Tabelle mit Preisen, Kaloriendichten und simulierter Spielzeit zeigen. Ziel: zweites Werkzeug nach 2–3 Minuten, erster Planet nach 2–3 Stunden.
 
+**Freigegeben am 02.01.2027:** Preise, Kaloriendichten, Upgrades und Bisspausen in `docs/economy.md`. Der Größen-Bonus auf den Biss macht schneller (bis 25 %), nicht größer. Der Magen zählt Menge pro Schicht, nicht Kalorien.
+
 ## Phase 2 – Zweiter Planet
 Planetenwechsel, Donut-Mond mit eigenem Werkzeug-Set, Planeten-Bonus.
 

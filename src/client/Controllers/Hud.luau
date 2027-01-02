@@ -64,6 +64,7 @@ function Hud.start(): ScreenGui
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Hud"
 	gui.ResetOnSpawn = false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- windows never cover their own buttons
 
 	-- Everything sits at the top: the lower corners belong to the thumbstick and the jump button.
 	local top = Instance.new("Frame")

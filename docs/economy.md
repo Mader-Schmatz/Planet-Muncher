@@ -1,6 +1,6 @@
-# Wirtschaft der Kuchen-Erde (Vorschlag für Phase 1)
+# Wirtschaft der Kuchen-Erde
 
-Stand 02.01.2027, wartet auf Freigabe durch den Nutzer. Alle Zahlen stehen in `src/shared/Config/`.
+Vom Nutzer freigegeben am 02.01.2027. Alle Zahlen stehen in `src/shared/Config/`.
 
 ## Werkzeuge
 
@@ -45,8 +45,15 @@ Der Magen zählt Menge, nicht Kalorien. Tiefere Schichten lohnen sich dadurch be
 
 `lune run tests/simulate [Seeds] [slow|normal|fast] [guests]`. Ein Bot gräbt den ganzen Planeten mit der echten Grabberechnung, läuft zur Station, verdaut und kauft ein. Ohne Pets, Boosts und Käufe.
 
-**Annahmen, nicht gemessen:** Spieler beißen 50, 70 oder 85 % der möglichen Zeit. Gedrückt halten gräbt weiter, auch am Handy (fehlt noch). Jeder Gang zur Station kostet 3 s plus Laufweg. Echte Kinder probieren herum und brauchen vermutlich länger.
+**Annahmen, nicht gemessen:** Spieler beißen 50, 70 oder 85 % der möglichen Zeit. Gedrückt halten gräbt weiter, auch am Handy. Jeder Gang zur Station kostet 3 s plus Laufweg. Echte Kinder probieren herum und brauchen vermutlich länger.
 
 **Mit Gästen**, die vorher 25 % jeder Schicht gegessen haben: geschafft in 109 min (Mittel aus 5 Durchläufen), kein Softlock.
 
-**Offen:** Der Lauf mit 1.000 Seeds und der Krümelregen als Notausgang sind noch nicht gebaut.
+**1.000 Seeds (02.01.2027), normaler Spieler:** 0 Fehlschläge, der Krümelregen wurde nie gebraucht.
+
+| | Planet geschafft | Esslöffel |
+|---|---|---|
+| ohne Gäste | 133 min (126 bis 140) | 2,1 min, höchstens 2,9 |
+| mit Gästen | 109 min (102 bis 115) | 2,2 min, höchstens 2,7 |
+
+**Krümelregen:** Reichen Kuchen, Mageninhalt und Guthaben nicht für das nächste Werkzeug, steigen die Kalorien in höchstens 90 s bis zum Preis. Sie zählen nicht für die Größe.

@@ -36,6 +36,8 @@ end
 local function spawnCharacter(player: Player)
 	if player.Parent == Players then
 		player:LoadCharacterAsync()
+		-- Only now has the engine finished placing the character on the spawn.
+		PlotService.goUp(player)
 	end
 end
 
@@ -56,7 +58,6 @@ local function onPlayer(player: Player)
 		end
 		GrowthService.onCharacter(player)
 		ToolModelService.update(player)
-		PlotService.goUp(player)
 		humanoid.Died:Once(function()
 			task.wait(Players.RespawnTime)
 			spawnCharacter(player)
