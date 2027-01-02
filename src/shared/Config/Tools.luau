@@ -9,6 +9,7 @@ export type Tool = {
 	half: { number },
 	maxLayer: number,
 	cooldown: number,
+	price: number?, -- calories, nil for the free first tool and for planets without prices yet
 }
 
 local tools: { Tool } = {
@@ -28,7 +29,8 @@ local tools: { Tool } = {
 		shape = "ball",
 		half = { 5.5, 5.5, 5.5 },
 		maxLayer = 2,
-		cooldown = 0.25,
+		cooldown = 0.3,
+		price = 400,
 	},
 	{
 		id = "cakeServer",
@@ -37,7 +39,8 @@ local tools: { Tool } = {
 		shape = "ball",
 		half = { 8.5, 8.5, 8.5 },
 		maxLayer = 3,
-		cooldown = 0.25,
+		cooldown = 0.35,
+		price = 7000,
 	},
 	{
 		id = "shovel",
@@ -46,7 +49,8 @@ local tools: { Tool } = {
 		shape = "ball",
 		half = { 13, 13, 13 },
 		maxLayer = 4,
-		cooldown = 0.25,
+		cooldown = 0.45,
+		price = 70000,
 	},
 	{
 		id = "excavator",
@@ -55,7 +59,8 @@ local tools: { Tool } = {
 		shape = "ball",
 		half = { 20, 20, 20 },
 		maxLayer = 5,
-		cooldown = 0.25,
+		cooldown = 0.6,
+		price = 900000,
 	},
 	{
 		id = "straw",

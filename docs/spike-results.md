@@ -135,6 +135,40 @@ Der Nutzer sah „manchmal sehr kurze“ Ruckler. In beiden Läufen liegen der l
 
 Nicht gemessen: ältere und schwächere Handys, der Mittelwert der Bisszeit auf dem echten Server, ein Vergleich aller Voxel nach einem Rejoin am Handy.
 
+## Ursache der langen Bisse (Studio, 02.01.2027, Stand f2ad344)
+
+6 Spieler graben mit dem Bagger, zwei Läufe mit je 400 Bissen pro Variante. Werte in ms:
+
+| | Gesamt (Mittel) | Berechnung | Tabellen | WriteVoxels | Längster Biss |
+|---|---|---|---|---|---|
+| Lauf 1, neue Tabellen | 7,17 | 6,58 | 0,25 | 0,34 | 14,09 |
+| Lauf 1, wiederverwendet | 7,32 | 6,76 | 0,21 | 0,34 | 19,35 |
+| Lauf 2, neue Tabellen | 6,84 | 6,35 | 0,21 | 0,28 | 35,82 |
+| Lauf 2, wiederverwendet | 6,92 | 6,44 | 0,19 | 0,29 | 33,24 |
+
+Der Verdacht gegen die Tabellen war falsch. Rund 92 % der Zeit braucht `DigMath.apply`, auch bei den langsamsten Bissen. Wiederverwendete Tabellen sparen nur Speicher (etwa 59 KB pro Biss).
+
+**Änderung:** Große Werkzeuge tasten angeschnittene Voxel nicht mehr mit 64 Punkten ab, sondern rechnen den Anteil mit einer exakten Formel für die Tangentialebene aus. Nur Kanten von Zylinder und Block werden noch abgetastet. In Lune gemessen:
+
+| | vorher | nachher |
+|---|---|---|
+| Bagger | 0,65 ms | 0,04 ms |
+| Donut-Bohrer | 0,91 ms | 0,31 ms |
+| Größte Abweichung beim Volumen | 0,97 % | 0,97 % |
+
+Danach in Studio gemessen (Stand cc72859, gleiche Last, je 400 Bisse):
+
+| | vorher | nachher |
+|---|---|---|
+| Bagger-Biss im Mittel | rund 7 ms | 0,97 und 1,07 ms |
+| Längster Biss | 14 bis 36 ms | 4,62 und 4,30 ms |
+| 6 Spieler: Server im Mittel | 60,0 Hz | 60,0 Hz |
+| 6 Spieler: längster Frame | 39 bis 73 ms | 19,6 ms |
+| Volumen, größte Abweichung | 0,72 % | 0,72 % |
+| Speichern und neu laden | 0 Voxel anders | 0 Voxel anders |
+
+Die langsamsten Bisse kommen jetzt von `WriteVoxels`, also von Roblox selbst. Die Löcher sind rund, ohne Stufen und ohne schwebende Reste. Auf einem echten Server steht die Messung noch aus.
+
 ## Empfehlung
 
 **Phase 1 kann starten.** Echte Löcher, exaktes Speichern und das Wachsen funktionieren. Kein Ausweichplan für Bereichsgröße oder Spielerzahl ist nötig.

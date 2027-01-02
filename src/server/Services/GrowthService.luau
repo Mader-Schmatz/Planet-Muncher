@@ -7,7 +7,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Balance = require(Shared.Config.Balance)
 local Growth = require(Shared.Core.Growth)
-local Net = require(Shared.Net)
 
 local Config = Balance.Growth
 
@@ -58,10 +57,15 @@ function GrowthService.scale(player: Player): number
 	return current[player] or Config.MIN_SCALE
 end
 
-function GrowthService.setTarget(player: Player, scale: unknown)
-	if Net.isNumber(scale) then
-		target[player] = math.clamp(scale :: number, Config.MIN_SCALE, Config.MAX_SCALE)
-	end
+-- Called when calories were digested. The character follows in steps.
+function GrowthService.update(player: Player, lifetimeCalories: number)
+	target[player] = Growth.scale(lifetimeCalories, Config)
+end
+
+-- The saved size, without growing through all steps again. Call before the character appears.
+function GrowthService.restore(player: Player, lifetimeCalories: number)
+	local scale = Growth.scale(lifetimeCalories, Config)
+	current[player], target[player] = scale, scale
 end
 
 function GrowthService.onCharacter(player: Player)
