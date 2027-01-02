@@ -121,13 +121,31 @@ Kurz nach dem Laden zeichnet Roblox entfernte Löcher noch grob, wenige Sekunden
 - Ein Biss nimmt seinen Anteil vom **Rest** eines Voxels. Sonst bleibt ein dünner Rest stehen, den Roblox als festen Boden zeichnet, und kleine Werkzeuge hängen fest.
 - Nach `Model:ScaleTo` skaliert Roblox die Hüftbewegung der Animation doppelt. `Rig.luau` gleicht das aus.
 
-## Offen
+## Kurztest am Handy (iPhone 18 Pro, veröffentlichtes Spiel, 02.01.2027)
 
-- 60 Hz und Bisszeit auf einem echten Roblox-Server.
-- Ansicht: Entscheidung des Nutzers nach dem Handy-Test.
-- Licht im Roblox-Place: Helligkeit 2,98 statt 1,5 und zwei fremde Effekte (ColorGrading, Bloom), Herkunft ungeklärt.
-- Roblox führt das Erlebnis derzeit mit Altersangabe 13+. Vor dem Release klären, denn die Zielgruppe ist 8–12.
-- Füße über Löchern: Vorschlag mit `IKControl` prüfen.
-- Alle Werte auf dem Handy, dazu ein Rejoin im veröffentlichten Spiel.
+| Frage | Ziel | Ergebnis |
+|---|---|---|
+| FPS | ≥ 30 | meist 60, niedrigster vom Nutzer gesehener Wert 51 |
+| 6 Spieler graben, Lauf 1 | stabil 60 Hz | 60,0 Hz im Mittel, längster Frame 47,7 ms, längster Biss 34,72 ms |
+| 6 Spieler graben, Lauf 2 | stabil 60 Hz | 59,8 Hz im Mittel, längster Frame 73,0 ms, längster Biss 63,87 ms |
+| Spielstand laden | < 5 s | 33 Chunks mit Löchern in 0,36 s, Speicher „echt“ |
+| Einzelne Bisse | < 5 ms | Momentwerte 1,34 ms (Bagger, 70 Voxel) und 1,73 ms (Teelöffel) |
 
-Die Empfehlung für Phase 1 folgt danach.
+Der Nutzer sah „manchmal sehr kurze“ Ruckler. In beiden Läufen liegen der längste Biss und der längste Server-Frame nah beieinander. Einzelne Bisse auf dem Server sind deshalb der wahrscheinlichste Grund, bewiesen ist das nicht. Die vielen kleinen Tabellen beim Zeichnen des Terrains (`CakeTerrain.draw`) sind der erste Verdacht.
+
+Nicht gemessen: ältere und schwächere Handys, der Mittelwert der Bisszeit auf dem echten Server, ein Vergleich aller Voxel nach einem Rejoin am Handy.
+
+## Empfehlung
+
+**Phase 1 kann starten.** Echte Löcher, exaktes Speichern und das Wachsen funktionieren. Kein Ausweichplan für Bereichsgröße oder Spielerzahl ist nötig.
+
+Diese Punkte gehen in Phase 1 mit:
+1. Ursache der langen Bisse messen und beheben, bevor Magen und Werkzeuge darauf aufbauen.
+2. Auf einem älteren Handy testen. Das iPhone 18 Pro sagt nichts über Mittelklasse-Geräte.
+3. Ansicht von hinten als Standard, Ego-Ansicht zum Umschalten (Vorschlag, der Nutzer hat noch nicht entschieden).
+4. Füße über Löchern: Vorschlag mit `IKControl` prüfen.
+5. Licht im Roblox-Place klären: Helligkeit 2,98 statt 1,5 und zwei fremde Effekte (ColorGrading, Bloom).
+
+Vor dem Release klären: Roblox führt das Erlebnis derzeit mit Altersangabe 13+, die Zielgruppe ist 8–12.
+
+**Stopp-Punkt:** Phase 1 beginnt erst nach Freigabe durch den Nutzer.
